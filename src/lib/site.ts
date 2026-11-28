@@ -17,8 +17,9 @@ export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_1MxRX1H18zMVw0EzpGw-Mg_N
 // Shown on the legal pages. Update here and both pages follow.
 export const LEGAL_UPDATED = "28 November 2026";
 
-// TODO before merging the legal pages: replace the bracketed values with the
-// operating company's details. They render verbatim until then.
-export const LEGAL_ENTITY = "[Company legal name]";
-export const LEGAL_ADDRESS = "[Registered address]";
-export const GOVERNING_LAW = "[Country]";
+// The operating company, shown on the legal pages. No registered address is
+// published for now; add LEGAL_ADDRESS back to both intros when there is one.
+export const LEGAL_ENTITY = "Watch Schedule Pty Ltd";
+// "UK" has three legal systems; England and Wales is the usual choice for
+// terms. Change here to Scotland or Northern Ireland if that is intended.
+export const GOVERNING_LAW = "England and Wales";
