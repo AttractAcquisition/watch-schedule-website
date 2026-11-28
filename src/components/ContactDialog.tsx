@@ -5,7 +5,7 @@ import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/site";
 type Topic = "general" | "sales" | "support" | "privacy";
 const TOPICS: { value: Topic; label: string }[] = [
   { value: "general", label: "General question" },
-  { value: "sales", label: "Pricing & plans" },
+  { value: "sales", label: "Getting started" },
   { value: "support", label: "Help with my account" },
   { value: "privacy", label: "Privacy & data request" },
 ];
@@ -106,7 +106,7 @@ export function ContactDialog({
                 Get in touch
               </DialogTitle>
               <DialogDescription className="mt-2 text-[14px] leading-relaxed text-mute">
-                Questions about Watch Schedule, pricing or your account. We reply by email.
+                Questions about Watch Schedule or your account. We reply by email.
               </DialogDescription>
             </div>
             <form onSubmit={onSubmit} className="mt-2 space-y-4" noValidate={false}>

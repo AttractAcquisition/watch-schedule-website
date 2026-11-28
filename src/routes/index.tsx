@@ -266,7 +266,7 @@ function Hero() {
                 <a href={SIGN_UP}>Get Started <Icon d={I.arrow} className="ml-1 h-4 w-4"/></a>
               </Button>
               <Button asChild variant="outline" className="bg-transparent border-line text-white hover:bg-white/5 hover:text-white h-11 px-6 rounded-none text-[14px]">
-                <a href="#pricing">View Pricing</a>
+                <a href="#pricing">See what's included</a>
               </Button>
             </div>
             <p className="mt-8 text-[12px] text-mute-2 max-w-md leading-relaxed">
@@ -528,17 +528,17 @@ function ImageBand() {
 function Modes() {
   const modes = [
     {
-      t: "Solo Watch", p: "€29", best: "Most 30m–50m yachts",
+      t: "Solo Watch", best: "Most 30m–50m yachts",
       d: "For yachts running a single port watchkeeper system.",
       f: ["Monthly schedule generation", "Leave management", "Fairness balancing", "Charter mode", "PDF exports"],
     },
     {
-      t: "Dual Watch", p: "€39", best: "Watchkeeper + OOW", featured: true,
+      t: "Dual Watch", best: "Watchkeeper + OOW", featured: true,
       d: "For yachts running two concurrent watch systems.",
       f: ["Includes everything in Solo", "Two concurrent watch schedules", "Advanced balancing"],
     },
     {
-      t: "Triple Watch", p: "€59", best: "65m+ yachts",
+      t: "Triple Watch", best: "65m+ yachts",
       d: "For larger yachts operating Deck, Interior, and Engineering watch systems.",
       f: ["Three departments", "Department-specific scheduling", "Leave rebalancing", "Coverage analytics"],
     },
@@ -738,25 +738,16 @@ function ImageBand2() {
 }
 
 function Pricing() {
-  const tiers = [
-    {
-      t: "Solo Watch", p: "€29", annual: "€313.20", best: "Most 30m–50m yachts",
-      d: "For yachts with a single port watchkeeper.",
-      f: ["Monthly schedule generation", "Leave management", "Fairness balancing", "Charter mode", "PDF exports"],
-      cta: "Start Solo Watch",
-    },
-    {
-      t: "Dual Watch", p: "€39", annual: "€421.20", best: "Watchkeeper + OOW", featured: true,
-      d: "For yachts running Watchkeeper + OOW.",
-      f: ["Includes everything in Solo", "Two concurrent watch schedules", "Advanced balancing"],
-      cta: "Start Dual Watch",
-    },
-    {
-      t: "Triple Watch", p: "€59", annual: "€637.20", best: "65m+ yachts",
-      d: "For yachts operating Deck, Interior, and Engineering watch systems.",
-      f: ["Three departments", "Department-specific scheduling", "Leave rebalancing", "Coverage analytics"],
-      cta: "Start Triple Watch",
-    },
+  // Watch Schedule is free (28 November 2026): one plan, every feature, every
+  // watch structure. Section id stays "pricing" so menu and footer links still land.
+  const included = [
+    "Your choice of Solo, Dual or Triple Watch — switch any time",
+    "Monthly schedule generation",
+    "Fairness engine with weekday, Friday and weekend balancing",
+    "Leave management and charter mode",
+    "Past-schedule import and fixed watches",
+    "PDF, print and WhatsApp export",
+    "Schedule assistant that explains every decision",
   ];
   return (
     <section id="pricing" className="bg-ink text-white relative">
@@ -765,46 +756,42 @@ function Pricing() {
         <div className="max-w-3xl">
           <div className="eyebrow text-mute">Pricing</div>
           <h2 className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight">
-            Only pay for the watch structure you actually run.
+            Free. Every feature, every watch structure.
           </h2>
+          <p className="mt-5 text-mute leading-relaxed max-w-2xl">
+            No card and no trial. Choose Solo, Dual or Triple Watch to match how your vessel runs — all three are free, with every feature included.
+          </p>
         </div>
 
-        <div className="mt-14 grid lg:grid-cols-3 gap-6">
-          {tiers.map((t) => (
-            <div key={t.t} className={`p-7 flex flex-col border ${t.featured ? "bg-white text-ink border-white" : "bg-ink-2 border-line"}`}>
-              <div className="flex items-center justify-between">
-                <h3 className="text-[20px] font-semibold tracking-tight">{t.t}</h3>
-                {t.featured && <span className="font-mono text-[10px] uppercase tracking-widest border border-ink px-2 py-1">Most Popular</span>}
-              </div>
-              <div className={`mt-2 text-[12px] font-mono uppercase tracking-widest ${t.featured ? "text-mute-2" : "text-mute"}`}>Typical vessels: {t.best}</div>
-              <div className="mt-8 flex items-baseline gap-1">
-                <span className="text-5xl font-semibold tracking-[-0.04em] tabular-nums">{t.p}</span>
-                <span className={`text-[13px] ${t.featured ? "text-mute-2" : "text-mute"}`}>/ month</span>
-              </div>
-              <div className={`mt-2 text-[12px] font-mono uppercase tracking-widest ${t.featured ? "text-mute-2" : "text-mute"}`}>
-                Yearly: {t.annual} / year (10% off)
-              </div>
-              <p className={`mt-4 text-[14px] leading-relaxed ${t.featured ? "text-mute-2" : "text-mute"}`}>{t.d}</p>
-              <ul className="mt-6 space-y-2.5 text-[14px]">
-                {t.f.map((x) => (
-                  <li key={x} className="flex gap-2.5">
-                    <Icon d={I.check} className="h-4 w-4 mt-0.5"/>
-                    <span>{x}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-8 pt-6 border-t border-line/40 flex-1 flex items-end">
-                <a href={SIGN_UP} className={`w-full text-center px-4 py-3 text-[14px] font-medium ${t.featured ? "bg-ink text-white hover:bg-ink-3" : "bg-white text-ink hover:bg-bone"} transition-colors`}>
-                  {t.cta}
-                </a>
-              </div>
+        <div className="mt-14 grid lg:grid-cols-12 gap-6 items-stretch">
+          <div className="lg:col-span-5 min-w-0 p-7 flex flex-col border bg-white text-ink border-white">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-[20px] font-semibold tracking-tight">Watch Schedule</h3>
+              <span className="font-mono text-[10px] uppercase tracking-widest border border-ink px-2 py-1">All features</span>
             </div>
-          ))}
+            <div className="mt-2 text-[12px] font-mono uppercase tracking-widest text-mute-2">For every yacht, 30m to 100m+</div>
+            <div className="mt-8 flex items-baseline gap-2">
+              <span className="text-5xl font-semibold tracking-[-0.04em] tabular-nums">Free</span>
+            </div>
+            <div className="mt-2 text-[12px] font-mono uppercase tracking-widest text-mute-2">No payment details needed</div>
+            <div className="mt-8 pt-6 border-t border-line/40 flex-1 flex items-end">
+              <a href={SIGN_UP} className="w-full text-center px-4 py-3 text-[14px] font-medium bg-ink text-white hover:bg-ink-3 transition-colors">
+                Get Started
+              </a>
+            </div>
+          </div>
+          <div className="lg:col-span-7 min-w-0 p-7 border border-line bg-ink-2">
+            <div className="eyebrow text-mute">What's included</div>
+            <ul className="mt-6 grid sm:grid-cols-2 gap-x-6 gap-y-3 text-[14px]">
+              {included.map((x) => (
+                <li key={x} className="flex gap-2.5">
+                  <Icon d={I.check} className="h-4 w-4 mt-0.5 shrink-0 text-bronze"/>
+                  <span>{x}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-
-        <p className="mt-10 text-center text-[13px] text-mute">
-          Pay yearly and save 10%. Pricing is based on the number of watch systems your vessel runs.
-        </p>
       </div>
     </section>
   );
@@ -848,6 +835,7 @@ function Comparison() {
 
 function FAQ() {
   const items = [
+    { q: "How much does it cost?", a: "Nothing. Solo, Dual and Triple Watch are all free, with every feature included, and you can switch between them at any time. There is no card to enter and no trial that runs out." },
     { q: "Why not just use a spreadsheet?", a: "Spreadsheets work until crew availability changes, charter periods interrupt the rotation, or fairness becomes difficult to track. Watch Schedule automates these adjustments while preserving continuity across the watch schedule." },
     { q: "What happens when crew go on leave?", a: "Crew availability can be updated at any time, allowing schedules to adapt without manually rebuilding the rotation." },
     { q: "How are charter periods handled?", a: "Charter Mode pauses the normal rotation and resumes it from the correct point afterwards, helping maintain fairness across the season." },

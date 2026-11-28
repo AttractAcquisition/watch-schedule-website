@@ -72,10 +72,6 @@ function Privacy() {
               in-app assistant and its replies.
             </>,
             <>
-              <Strong>Billing:</Strong> plan, billing interval and subscription status. Card details
-              are collected and held by Stripe; we never see or store your full card number.
-            </>,
-            <>
               <Strong>Contact form:</Strong> your name, email, optional vessel name, topic and
               message.
             </>,
@@ -99,10 +95,6 @@ function Privacy() {
               <Strong>To read uploads and answer assistant questions</Strong> — uploaded images and
               assistant messages are sent to our AI provider to extract crew and watch data and to
               explain the schedule. Legal basis: performance of contract.
-            </>,
-            <>
-              <Strong>To take payment</Strong> and manage your subscription. Legal basis:
-              performance of contract and legal obligations (tax and accounting records).
             </>,
             <>
               <Strong>To reply to you</Strong> when you contact us. Legal basis: our legitimate
@@ -137,9 +129,6 @@ function Privacy() {
               models.
             </>,
             <>
-              <Strong>Stripe</Strong> — subscription payments and billing.
-            </>,
-            <>
               <Strong>GitHub Pages</Strong> — hosting of the website and app files.
             </>,
             <>
@@ -156,10 +145,10 @@ function Privacy() {
 
       <Section n={5} title="International transfers">
         <p>
-          Our main database is in the EU. Some providers (such as Anthropic, Stripe and GitHub) may
-          process data in the United States. Where data leaves the UK or EEA we rely on adequacy
-          decisions or the European Commission's Standard Contractual Clauses, together with the
-          providers' own security measures.
+          Our main database is in the EU. Some providers (such as Anthropic and GitHub) may process
+          data in the United States. Where data leaves the UK or EEA we rely on adequacy decisions
+          or the European Commission's Standard Contractual Clauses, together with the providers'
+          own security measures.
         </p>
       </Section>
 
@@ -176,7 +165,8 @@ function Privacy() {
               your account.
             </>,
             <>
-              Billing records: as long as tax and accounting law requires (typically 6–10 years).
+              Billing records from the earlier paid period (Watch Schedule is now free; Stripe held
+              the card details): as long as tax and accounting law requires (typically 6–10 years).
             </>,
             <>Contact form messages: up to 24 months after our last exchange.</>,
           ]}

@@ -88,31 +88,18 @@ function Terms() {
         />
       </Section>
 
-      <Section n={4} title="Plans, billing and cancellation">
+      <Section n={4} title="Price">
         <List
           items={[
             <>
-              Subscriptions are billed in advance, monthly or yearly, at the price shown when you
-              subscribe. Payments are processed by Stripe.
+              The Service is currently provided free of charge, with every feature included. We do
+              not ask for payment details.
             </>,
             <>
-              Subscriptions renew automatically until cancelled. You can cancel at any time from the
-              billing settings in the app; access continues until the end of the period you have
-              paid for.
+              If we ever introduce paid plans, we will tell account holders at least 30 days in
+              advance, and nothing will be charged without your explicit agreement. You can stop
+              using the Service at any time.
             </>,
-            <>
-              Upgrades take effect immediately and are charged pro rata for the rest of the billing
-              period.
-            </>,
-            <>
-              Fees already paid are non-refundable, except where the law requires otherwise or we
-              decide to make a refund.
-            </>,
-            <>
-              We may change prices with at least 30 days' notice before your next renewal. If you
-              don't agree, you can cancel before the change applies.
-            </>,
-            <>Prices are shown in euros and may exclude applicable taxes.</>,
           ]}
         />
       </Section>
@@ -159,7 +146,7 @@ function Terms() {
         <p>
           The Service, including its software, fairness engine, design and branding, belongs to us
           or our licensors. We grant you a non-exclusive, non-transferable right to use it for your
-          vessel's operations during your subscription. Feedback you send us may be used to improve
+          vessel's operations while you have an account. Feedback you send us may be used to improve
           the Service without obligation to you.
         </p>
       </Section>
@@ -191,9 +178,8 @@ function Terms() {
       <Section n={10} title="Ending the agreement">
         <p>
           You can stop using the Service and cancel at any time. We may terminate or suspend your
-          access for material breach of these terms, non-payment, or if required by law. Sections
-          that by their nature should survive (including liability and governing law) continue after
-          termination.
+          access for material breach of these terms, or if required by law. Sections that by their
+          nature should survive (including liability and governing law) continue after termination.
         </p>
       </Section>
 
