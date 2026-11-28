@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage, List, Section, Strong } from "@/components/LegalPage";
-import { GOVERNING_LAW, LEGAL_ADDRESS, LEGAL_ENTITY } from "@/lib/site";
+import { GOVERNING_LAW, LEGAL_ENTITY } from "@/lib/site";
 
 export const Route = createFileRoute("/terms")({
   head: () => ({
@@ -27,10 +27,9 @@ function Terms() {
         <p>
           These terms govern your use of Watch Schedule, the watch scheduling software at
           app.watchschedule.com and the website watchschedule.com (the "Service"), provided by{" "}
-          <Strong>{LEGAL_ENTITY}</Strong>, {LEGAL_ADDRESS} ("Watch Schedule", "we", "us"). By
-          creating an account or using the Service you agree to them. If you use the Service on
-          behalf of a vessel, owner or management company, you confirm you are authorised to accept
-          these terms for them.
+          <Strong>{LEGAL_ENTITY}</Strong> ("Watch Schedule", "we", "us"). By creating an account or
+          using the Service you agree to them. If you use the Service on behalf of a vessel, owner
+          or management company, you confirm you are authorised to accept these terms for them.
         </p>
       }
     >

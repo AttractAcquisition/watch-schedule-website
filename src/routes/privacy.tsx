@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage, List, Section, Strong } from "@/components/LegalPage";
-import { LEGAL_ADDRESS, LEGAL_ENTITY } from "@/lib/site";
+import { LEGAL_ENTITY } from "@/lib/site";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
@@ -30,8 +30,8 @@ function Privacy() {
         <p>
           This policy explains what personal data Watch Schedule collects when you visit
           watchschedule.com or use the app at app.watchschedule.com, why we collect it, and the
-          choices you have. Watch Schedule is operated by <Strong>{LEGAL_ENTITY}</Strong>,{" "}
-          {LEGAL_ADDRESS} ("Watch Schedule", "we", "us").
+          choices you have. Watch Schedule is operated by <Strong>{LEGAL_ENTITY}</Strong> ("Watch
+          Schedule", "we", "us").
         </p>
       }
     >
