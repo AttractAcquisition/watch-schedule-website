@@ -741,7 +741,7 @@ function Pricing() {
   // Watch Schedule is free (28 November 2026): one plan, every feature, every
   // watch structure. Section id stays "pricing" so menu and footer links still land.
   const included = [
-    "Solo, Dual or Triple Watch — up to three watch lanes",
+    "Your choice of Solo, Dual or Triple Watch — switch any time",
     "Monthly schedule generation",
     "Fairness engine with weekday, Friday and weekend balancing",
     "Leave management and charter mode",
@@ -759,7 +759,7 @@ function Pricing() {
             Free. Every feature, every watch structure.
           </h2>
           <p className="mt-5 text-mute leading-relaxed max-w-2xl">
-            No card, no trial and no plan to choose. Run one, two or three watch systems — everything is included.
+            No card and no trial. Choose Solo, Dual or Triple Watch to match how your vessel runs — all three are free, with every feature included.
           </p>
         </div>
 
@@ -835,7 +835,7 @@ function Comparison() {
 
 function FAQ() {
   const items = [
-    { q: "How much does it cost?", a: "Nothing. Watch Schedule is free, with every feature and up to three watch systems included. There is no card to enter and no trial that runs out." },
+    { q: "How much does it cost?", a: "Nothing. Solo, Dual and Triple Watch are all free, with every feature included, and you can switch between them at any time. There is no card to enter and no trial that runs out." },
     { q: "Why not just use a spreadsheet?", a: "Spreadsheets work until crew availability changes, charter periods interrupt the rotation, or fairness becomes difficult to track. Watch Schedule automates these adjustments while preserving continuity across the watch schedule." },
     { q: "What happens when crew go on leave?", a: "Crew availability can be updated at any time, allowing schedules to adapt without manually rebuilding the rotation." },
     { q: "How are charter periods handled?", a: "Charter Mode pauses the normal rotation and resumes it from the correct point afterwards, helping maintain fairness across the season." },
