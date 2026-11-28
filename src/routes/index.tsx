@@ -12,11 +12,8 @@ import yachtNight from "@/assets/yacht-night.jpg";
 import officerIpad from "@/assets/officer-ipad.jpg";
 import watchScheduleLogo from "@/assets/watchschedule-logo-header-narrow.png";
 
-// The app is a separate deployment (app.watchschedule.com). Every call to
-// action on this page sends people there rather than to an on-page form.
-const APP = "https://app.watchschedule.com";
-const SIGN_UP = `${APP}/signup`;
-const SIGN_IN = `${APP}/login`;
+import { SIGN_IN, SIGN_UP } from "@/lib/site";
+import { SiteFooter } from "@/components/SiteFooter";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -165,7 +162,7 @@ function DashboardMockup() {
           <span className="h-2.5 w-2.5 rounded-full border border-line"/>
           <span className="h-2.5 w-2.5 rounded-full border border-line"/>
         </div>
-        <div className="text-[10px] tracking-[0.2em] uppercase text-mute font-mono">watchschedule.com / schedule</div>
+        <div className="truncate px-2 text-[10px] tracking-[0.2em] uppercase text-mute font-mono">watchschedule.com / schedule</div>
         <div className="text-[10px] text-mute font-mono">v1.0</div>
       </div>
 
@@ -175,7 +172,7 @@ function DashboardMockup() {
           <div className="eyebrow text-mute">Vessel</div>
           <div className="text-lg font-semibold tracking-tight mt-1">M/Y Example · 72m</div>
         </div>
-        <div className="flex items-center gap-6 text-[11px] font-mono">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] font-mono">
           <div><div className="text-mute uppercase tracking-widest">Week</div><div className="text-white mt-1">14 · 2026</div></div>
           <div><div className="text-mute uppercase tracking-widest">Mode</div><div className="text-white mt-1">Triple Watch</div></div>
           <div><div className="text-mute uppercase tracking-widest">Charter</div><div className="text-white mt-1 flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-white"/>Paused</div></div>
@@ -189,27 +186,27 @@ function DashboardMockup() {
           { k: "Weekend balance", v: "89%" },
           { k: "Night watch", v: "91%" },
         ].map((m) => (
-          <div key={m.k} className="px-5 py-4 border-r last:border-r-0 border-line">
-            <div className="text-[10px] uppercase tracking-[0.2em] text-mute">{m.k}</div>
-            <div className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">{m.v}</div>
+          <div key={m.k} className="min-w-0 px-3 sm:px-5 py-4 border-r last:border-r-0 border-line">
+            <div className="text-[9px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.2em] text-mute">{m.k}</div>
+            <div className="mt-1.5 text-xl sm:text-2xl font-semibold tracking-tight tabular-nums">{m.v}</div>
           </div>
         ))}
       </div>
 
       {/* watch schedule */}
-      <div className="p-5">
-        <div className="grid grid-cols-[110px_repeat(7,1fr)] text-[10px] font-mono text-mute uppercase tracking-widest mb-2">
+      <div className="p-3 sm:p-5">
+        <div className="grid grid-cols-[52px_repeat(7,minmax(0,1fr))] sm:grid-cols-[110px_repeat(7,minmax(0,1fr))] gap-1 text-[9px] sm:text-[10px] font-mono text-mute uppercase sm:tracking-widest mb-2">
           <div></div>
           {days.map((d, i) => (
-            <div key={d} className={`px-2 py-1 ${i >= 5 ? "text-white" : ""}`}>{d}</div>
+            <div key={d} className={`py-1 text-center ${i >= 5 ? "text-white" : ""}`}>{d}</div>
           ))}
         </div>
         <div className="space-y-1.5">
           {rows.map((r) => (
-            <div key={r.dept} className="grid grid-cols-[110px_repeat(7,1fr)] items-stretch gap-1">
-              <div className="flex items-center text-[12px] text-mute px-1">{r.dept}</div>
+            <div key={r.dept} className="grid grid-cols-[52px_repeat(7,minmax(0,1fr))] sm:grid-cols-[110px_repeat(7,minmax(0,1fr))] items-stretch gap-1">
+              <div className="flex min-w-0 items-center truncate text-[10px] sm:text-[12px] text-mute px-1">{r.dept}</div>
               {r.crew[0].map((c, i) => (
-                <div key={i} className={`h-10 border border-line flex items-center justify-center text-[12px] font-mono ${i >= 5 ? "bg-white text-ink border-white" : "bg-ink-4"}`}>
+                <div key={i} className={`h-8 sm:h-10 min-w-0 border border-line flex items-center justify-center text-[10px] sm:text-[12px] font-mono ${i >= 5 ? "bg-white text-ink border-white" : "bg-ink-4"}`}>
                   {c}
                 </div>
               ))}
@@ -218,14 +215,14 @@ function DashboardMockup() {
         </div>
 
         {/* legend / charter banner */}
-        <div className="mt-5 border border-line p-3 flex items-center justify-between text-[11px] text-mute">
+        <div className="mt-5 border border-line p-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-mute">
           <div className="flex items-center gap-2"><Icon d={I.pause} className="h-3.5 w-3.5 text-white"/><span className="text-white">Charter Mode</span> · Paused · Resumes Monday</div>
           <div className="font-mono">Auto-resume enabled</div>
         </div>
       </div>
 
       {/* footer actions */}
-      <div className="px-5 py-3 border-t border-line flex items-center justify-between">
+      <div className="px-3 sm:px-5 py-3 border-t border-line flex flex-wrap items-center justify-between gap-3">
         <div className="text-[11px] text-mute font-mono">Last generated 04:12 · Captain approval required</div>
         <div className="flex gap-2">
           <button className="text-[12px] px-3 h-8 border border-line text-white hover:bg-white/5">Regenerate</button>
@@ -249,7 +246,7 @@ function Hero() {
 
       <div className="relative mx-auto max-w-7xl px-5 lg:px-8 pt-16 pb-20 lg:pt-24 lg:pb-28">
         <div className="grid lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <div className="eyebrow text-mute flex items-center gap-3">
               <span className="h-px w-8 bg-line"/> Watch schedule software for superyachts
             </div>
@@ -277,7 +274,7 @@ function Hero() {
             </p>
           </div>
 
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <DashboardMockup />
           </div>
         </div>
@@ -390,7 +387,7 @@ function Showcase() {
           </h2>
         </div>
 
-        <div className="mt-14 grid lg:grid-cols-3 gap-6">
+        <div className="mt-14 grid lg:grid-cols-3 gap-6 [&>*]:min-w-0">
           {/* Crew list import */}
           <div className="border border-border bg-white">
             <div className="p-5 border-b border-border flex items-center justify-between">
@@ -430,7 +427,7 @@ function Showcase() {
             <div className="p-5 space-y-4">
               <div>
                 <div className="font-mono text-[10px] uppercase tracking-widest text-mute">Before Charter</div>
-                <div className="mt-2 flex items-center gap-2 text-[13px] font-mono">
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px] sm:text-[13px] font-mono">
                   {["Alex", "Ben", "Chris", "Daniel"].map((n, i) => (
                     <span key={n} className="flex items-center gap-2">
                       <span className="border border-line px-2 py-1">{n}</span>
@@ -627,7 +624,7 @@ function Fairness() {
     <section className="bg-ink-2 text-white relative">
       <div className="absolute inset-0 chart-grid opacity-30 pointer-events-none"/>
       <div className="relative mx-auto max-w-7xl px-5 lg:px-8 py-20 lg:py-28 grid lg:grid-cols-12 gap-12 items-center">
-        <div className="lg:col-span-5">
+        <div className="min-w-0 lg:col-span-5">
           <div className="eyebrow text-mute">Fairness Engine</div>
           <h2 className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight">
             Fair schedules. Clear reasoning.
@@ -639,12 +636,12 @@ function Fairness() {
             The result is a schedule that's not only fair, but easy to explain and defend.
           </p>
         </div>
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <div className="grid grid-cols-2 gap-px bg-line border border-line">
             {stats.map((s) => (
-              <div key={s.k} className="bg-ink p-7">
+              <div key={s.k} className="min-w-0 bg-ink p-4 sm:p-7">
                 <div className="eyebrow text-mute">{s.k}</div>
-                <div className="mt-6 text-5xl lg:text-6xl font-semibold tracking-[-0.04em] tabular-nums">
+                <div className="mt-4 sm:mt-6 text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.04em] tabular-nums">
                   {s.text ? s.v : `${s.v}%`}
                 </div>
                 {!s.text && (
@@ -911,50 +908,6 @@ function CTA() {
   );
 }
 
-function Footer() {
-  return (
-    <footer className="bg-ink text-white border-t border-line-2">
-      <div className="mx-auto max-w-7xl px-5 lg:px-8 py-14 grid md:grid-cols-4 gap-10">
-        <div className="md:col-span-2">
-          <div className="flex items-center">
-            <img
-              src={watchScheduleLogo}
-              alt="Watch Schedule"
-              className="w-[3.2cm] h-auto object-contain"
-            />
-          </div>
-          <p className="mt-4 text-mute text-[14px] max-w-sm leading-relaxed">
-            Built exclusively for superyacht watchkeeping operations.
-          </p>
-          <p className="mt-4 font-mono text-[11px] uppercase tracking-widest text-mute-2">watchschedule.com</p>
-        </div>
-        <div>
-          <div className="font-mono text-[11px] uppercase tracking-widest text-mute-2">Product</div>
-          <ul className="mt-4 space-y-2.5 text-[14px] text-mute">
-            <li><a href="#features" className="hover:text-white">Features</a></li>
-            <li><a href="#pricing" className="hover:text-white">Pricing</a></li>
-            <li><a href="#faq" className="hover:text-white">FAQ</a></li>
-          </ul>
-        </div>
-        <div>
-          <div className="font-mono text-[11px] uppercase tracking-widest text-mute-2">Company</div>
-          <ul className="mt-4 space-y-2.5 text-[14px] text-mute">
-            <li><a href="#" className="hover:text-white">Privacy</a></li>
-            <li><a href="#" className="hover:text-white">Terms</a></li>
-            <li><a href="#cta" className="hover:text-white">Contact</a></li>
-          </ul>
-        </div>
-      </div>
-      <div className="border-t border-line-2">
-        <div className="mx-auto max-w-7xl px-5 lg:px-8 py-5 flex flex-wrap items-center justify-between text-[11px] font-mono uppercase tracking-widest text-mute-2 gap-2">
-          <div>© {new Date().getFullYear()} Watch Schedule</div>
-          <div>Standardising watch scheduling across the world's leading superyachts.</div>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
 /* ---------- root ---------- */
 function Landing() {
   return (
@@ -974,7 +927,7 @@ function Landing() {
       <Comparison />
       <FAQ />
       <CTA />
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }
