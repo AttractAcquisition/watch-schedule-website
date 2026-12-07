@@ -300,6 +300,34 @@ function Hero() {
   );
 }
 
+function SocialProof() {
+  const quotes = [
+    "Industry leading.",
+    "Helps avoid the uncomfortable conversations.",
+    "Removes subjectiveness and promotes fairness.",
+  ];
+  return (
+    <section className="bg-ink-2 text-white relative border-t border-line-2">
+      <div className="mx-auto max-w-7xl px-5 lg:px-8 py-14 lg:py-16">
+        <div className="max-w-3xl">
+          <div className="eyebrow text-mute">Trusted on board</div>
+          <h2 className="mt-4 text-3xl sm:text-4xl font-semibold tracking-tight">
+            <span className="text-bronze">35+ vessels</span> started using Watch Schedule within 7 days of launch.
+          </h2>
+        </div>
+        <div className="mt-10 grid md:grid-cols-3 gap-px bg-line-2 border border-line-2">
+          {quotes.map((q) => (
+            <figure key={q} className="bg-ink p-7">
+              <blockquote className="text-[18px] leading-snug font-medium tracking-tight">&ldquo;{q}&rdquo;</blockquote>
+              <figcaption className="mt-4 font-mono text-[11px] uppercase tracking-[0.18em] text-mute">Early user feedback</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Problem() {
   const items = [
     { t: "Hours wasted managing watch schedules", d: "Time that should be spent running the vessel is spent rebuilding schedules." },
@@ -902,6 +930,7 @@ function Landing() {
     <div className="min-h-screen bg-ink text-white">
       <Header />
       <Hero />
+      <SocialProof />
       <Problem />
       <HowItWorks />
       <Showcase />
