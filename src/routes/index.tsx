@@ -212,10 +212,14 @@ function Hero() {
                   <span className="block text-sm leading-tight text-mute">Don’t feel like reading?</span>
                   <span className="mt-1 block text-balance text-lg font-semibold leading-tight tracking-tight text-white decoration-bronze underline-offset-4 group-hover:underline">Just watch the onboarding.</span>
                 </button>
-                <p className="mt-2 text-sm leading-relaxed text-mute">
-                  P.S. Watch at{" "}
-                  <button type="button" aria-label="Play the onboarding video at double speed" onClick={() => playWalkthrough(2)} className="inline-block -rotate-2 whitespace-nowrap rounded-sm bg-bronze px-1.5 font-mono font-semibold leading-snug text-ink motion-safe:transition-transform hover:rotate-0 focus-visible:outline-white">2× speed</button>
-                  {" "}— we’re about saving time.
+                <p className="mt-2 flex flex-wrap items-center gap-x-1 text-sm leading-relaxed text-mute">
+                  <span className="inline-flex items-center gap-1">
+                    P.S. Watch at
+                    <button type="button" aria-label="Play the onboarding video at double speed" onClick={() => playWalkthrough(2)} className="group inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm focus-visible:outline-bronze">
+                      <span className="inline-block -rotate-2 whitespace-nowrap rounded-sm bg-bronze px-1.5 font-mono font-semibold leading-snug text-ink motion-safe:transition-transform group-hover:rotate-0">2× speed</span>
+                    </button>
+                  </span>
+                  <span>— we’re about <span className="whitespace-nowrap">saving time.</span></span>
                 </p>
               </div>
             </div>
