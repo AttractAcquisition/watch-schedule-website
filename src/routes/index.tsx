@@ -203,17 +203,18 @@ function Hero() {
             >
               <a href={`${SUPABASE_URL}/storage/v1/object/public/app-media/tutorial/watchschedule-onboarding-1080p.mp4`}>Watch the onboarding walkthrough</a>
             </video>
-            <div className="mt-5 flex items-start gap-3 px-1 sm:gap-4">
-              <span aria-hidden="true" className="mt-1 inline-block -rotate-12 text-3xl leading-none text-bronze">
-                <span className="inline-block motion-safe:animate-bounce motion-safe:[animation-iteration-count:2]">↰</span>
-              </span>
+            <div className="mt-4 flex items-start gap-3 px-1">
+              <svg aria-hidden="true" viewBox="0 0 24 32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-1 h-7 w-5 shrink-0 text-bronze motion-safe:animate-bounce motion-safe:[animation-iteration-count:2]">
+                <path d="M21 28C10 28 8 21 8 6m-5 6 5-7 6 6" />
+              </svg>
               <div className="min-w-0">
-                <button type="button" onClick={() => playWalkthrough()} className="block -rotate-1 text-left text-lg font-semibold leading-snug tracking-tight text-white hover:text-bronze focus-visible:outline-bronze sm:text-xl">
-                  Don’t feel like reading? <span className="decoration-bronze underline decoration-2 underline-offset-4">Just watch the onboarding.</span>
+                <button type="button" onClick={() => playWalkthrough()} className="group block text-left focus-visible:outline-bronze">
+                  <span className="block text-sm leading-tight text-mute">Don’t feel like reading?</span>
+                  <span className="mt-1 block text-balance text-lg font-semibold leading-tight tracking-tight text-white decoration-bronze underline-offset-4 group-hover:underline">Just watch the onboarding.</span>
                 </button>
-                <p className="mt-3 text-sm text-mute">
+                <p className="mt-2 text-sm leading-relaxed text-mute">
                   P.S. Watch at{" "}
-                  <button type="button" aria-label="Play the onboarding video at double speed" onClick={() => playWalkthrough(2)} className="inline-block -rotate-3 bg-bronze px-1.5 font-mono font-semibold text-ink motion-safe:transition-transform hover:rotate-0 focus-visible:outline-white">2× speed</button>
+                  <button type="button" aria-label="Play the onboarding video at double speed" onClick={() => playWalkthrough(2)} className="inline-block -rotate-2 whitespace-nowrap rounded-sm bg-bronze px-1.5 font-mono font-semibold leading-snug text-ink motion-safe:transition-transform hover:rotate-0 focus-visible:outline-white">2× speed</button>
                   {" "}— we’re about saving time.
                 </p>
               </div>
