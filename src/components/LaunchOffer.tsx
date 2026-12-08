@@ -73,7 +73,7 @@ export function LaunchOffer({ getStatus }: { getStatus: (signal: AbortSignal) =>
   const minutes = Math.ceil((end.getTime() - now) / 60_000);
   const deadline = minutes <= 1440
     ? `in ${Math.floor(minutes / 60)}h ${minutes % 60}m`
-    : end.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+    : "at the end of 14 December (Italy time)";
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) dismiss(); }}>
@@ -85,12 +85,12 @@ export function LaunchOffer({ getStatus }: { getStatus: (signal: AbortSignal) =>
           {offer.firstWeekVessels} vessels joined Watch Schedule in our first 7 days. Register your vessel and start building your crew’s next watch schedule.
         </DialogDescription>
         <div className="mt-2">
-          <strong>{offer.capacity - offer.claimed} of {offer.capacity} places left</strong>
+          <strong>{offer.capacity - offer.claimed} of {offer.capacity} spots left</strong>
           <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/15">
             <div className="launch-offer-fill h-full origin-left bg-bronze" style={{ width: `${100 * offer.claimed / offer.capacity}%` }} />
           </div>
         </div>
-        <p className="text-sm text-mute">Registration closes {deadline} or when all 100 places are claimed, whichever comes first.</p>
+        <p className="text-sm text-mute">The offer closes {deadline} or when all 100 places are claimed, whichever comes first.</p>
         <a href={SIGN_UP} onClick={dismiss} className="rounded-sm bg-bronze px-4 py-3 text-center font-semibold text-ink hover:bg-bronze/90">Claim my vessel’s 3 free months</a>
         <button type="button" onClick={dismiss} className="py-2 text-sm text-mute underline underline-offset-4">Maybe later</button>
       </DialogContent>
