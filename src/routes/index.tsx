@@ -139,101 +139,6 @@ function Header() {
     </header>
   );
 }
-/* ---------- premium dashboard mockup (dark) ---------- */
-function DashboardMockup() {
-  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  const rows = [
-    { dept: "Deck", crew: [
-      ["AM", "BK", "CR", "DM", "AM", "BK", "CR"],
-    ]},
-    { dept: "Interior", crew: [
-      ["LS", "MT", "LS", "MT", "LS", "MT", "LS"],
-    ]},
-    { dept: "Engineering", crew: [
-      ["JW", "PR", "JW", "PR", "JW", "PR", "JW"],
-    ]},
-  ];
-
-  return (
-    <div className="glass-dark text-white">
-      {/* chrome */}
-      <div className="flex items-center justify-between px-4 h-10 border-b border-line">
-        <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full border border-line"/>
-          <span className="h-2.5 w-2.5 rounded-full border border-line"/>
-          <span className="h-2.5 w-2.5 rounded-full border border-line"/>
-        </div>
-        <div className="truncate px-2 text-[10px] tracking-[0.2em] uppercase text-mute font-mono">watchschedule.com / schedule</div>
-        <div className="text-[10px] text-mute font-mono">v1.0</div>
-      </div>
-
-      {/* vessel header */}
-      <div className="px-5 py-4 flex flex-wrap items-end justify-between gap-4 border-b border-line">
-        <div>
-          <div className="eyebrow text-mute">Vessel</div>
-          <div className="text-lg font-semibold tracking-tight mt-1">M/Y Example · 72m</div>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] font-mono">
-          <div><div className="text-mute uppercase tracking-widest">Week</div><div className="text-white mt-1">14 · 2026</div></div>
-          <div><div className="text-mute uppercase tracking-widest">Mode</div><div className="text-white mt-1">Triple Watch</div></div>
-          <div><div className="text-mute uppercase tracking-widest">Charter</div><div className="text-white mt-1 flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-white"/>Paused</div></div>
-        </div>
-      </div>
-
-      {/* metrics strip */}
-      <div className="grid grid-cols-3 border-b border-line">
-        {[
-          { k: "Fairness Score", v: "92%" },
-          { k: "Weekend balance", v: "89%" },
-          { k: "Night watch", v: "91%" },
-        ].map((m) => (
-          <div key={m.k} className="min-w-0 px-3 sm:px-5 py-4 border-r last:border-r-0 border-line">
-            <div className="text-[9px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.2em] text-mute">{m.k}</div>
-            <div className="mt-1.5 text-xl sm:text-2xl font-semibold tracking-tight tabular-nums">{m.v}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* watch schedule */}
-      <div className="p-3 sm:p-5">
-        <div className="grid grid-cols-[52px_repeat(7,minmax(0,1fr))] sm:grid-cols-[110px_repeat(7,minmax(0,1fr))] gap-1 text-[9px] sm:text-[10px] font-mono text-mute uppercase sm:tracking-widest mb-2">
-          <div></div>
-          {days.map((d, i) => (
-            <div key={d} className={`py-1 text-center ${i >= 5 ? "text-white" : ""}`}>{d}</div>
-          ))}
-        </div>
-        <div className="space-y-1.5">
-          {rows.map((r) => (
-            <div key={r.dept} className="grid grid-cols-[52px_repeat(7,minmax(0,1fr))] sm:grid-cols-[110px_repeat(7,minmax(0,1fr))] items-stretch gap-1">
-              <div className="flex min-w-0 items-center truncate text-[10px] sm:text-[12px] text-mute px-1">{r.dept}</div>
-              {r.crew[0].map((c, i) => (
-                <div key={i} className={`h-8 sm:h-10 min-w-0 border border-line flex items-center justify-center text-[10px] sm:text-[12px] font-mono ${i >= 5 ? "bg-white text-ink border-white" : "bg-ink-4"}`}>
-                  {c}
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-
-        {/* legend / charter banner */}
-        <div className="mt-5 border border-line p-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-mute">
-          <div className="flex items-center gap-2"><Icon d={I.pause} className="h-3.5 w-3.5 text-white"/><span className="text-white">Charter Mode</span> · Paused · Resumes Monday</div>
-          <div className="font-mono">Auto-resume enabled</div>
-        </div>
-      </div>
-
-      {/* footer actions */}
-      <div className="px-3 sm:px-5 py-3 border-t border-line flex flex-wrap items-center justify-between gap-3">
-        <div className="text-[11px] text-mute font-mono">Last generated 04:12 · Captain approval required</div>
-        <div className="flex gap-2">
-          <button className="text-[12px] px-3 h-8 border border-line text-white hover:bg-white/5">Regenerate</button>
-          <button className="text-[12px] px-3 h-8 bg-white text-ink font-medium">Export PDF</button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /* ---------- sections ---------- */
 function Hero() {
   return (
@@ -276,7 +181,18 @@ function Hero() {
           </div>
 
           <div className="min-w-0 lg:col-span-6">
-            <DashboardMockup />
+            <video
+              controls
+              playsInline
+              preload="metadata"
+              width={1920}
+              height={1080}
+              aria-label="Watch Schedule onboarding walkthrough"
+              className="block aspect-video w-full rounded-lg border border-line bg-black object-contain shadow-xl"
+              src={`${SUPABASE_URL}/storage/v1/object/public/app-media/tutorial/watchschedule-onboarding-1080p.mp4#t=0.001`}
+            >
+              <a href={`${SUPABASE_URL}/storage/v1/object/public/app-media/tutorial/watchschedule-onboarding-1080p.mp4`}>Watch the onboarding walkthrough</a>
+            </video>
           </div>
         </div>
       </div>
