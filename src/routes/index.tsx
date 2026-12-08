@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Accordion,
   AccordionContent,
@@ -141,6 +141,15 @@ function Header() {
 }
 /* ---------- sections ---------- */
 function Hero() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  function playWalkthrough(speed?: number) {
+    const player = videoRef.current;
+    if (!player) return;
+    if (speed) player.playbackRate = speed;
+    void player.play().catch(() => player.focus());
+  }
+
   return (
     <section id="top" className="relative bg-ink text-white overflow-hidden">
       {/* background image */}
@@ -182,6 +191,7 @@ function Hero() {
 
           <div className="min-w-0 lg:col-span-6">
             <video
+              ref={videoRef}
               controls
               playsInline
               preload="metadata"
@@ -193,6 +203,21 @@ function Hero() {
             >
               <a href={`${SUPABASE_URL}/storage/v1/object/public/app-media/tutorial/watchschedule-onboarding-1080p.mp4`}>Watch the onboarding walkthrough</a>
             </video>
+            <div className="mt-5 flex items-start gap-3 px-1 sm:gap-4">
+              <span aria-hidden="true" className="mt-1 inline-block -rotate-12 text-3xl leading-none text-bronze">
+                <span className="inline-block motion-safe:animate-bounce motion-safe:[animation-iteration-count:2]">↰</span>
+              </span>
+              <div className="min-w-0">
+                <button type="button" onClick={() => playWalkthrough()} className="block -rotate-1 text-left text-lg font-semibold leading-snug tracking-tight text-white hover:text-bronze focus-visible:outline-bronze sm:text-xl">
+                  Don’t feel like reading? <span className="decoration-bronze underline decoration-2 underline-offset-4">Just watch the onboarding.</span>
+                </button>
+                <p className="mt-3 text-sm text-mute">
+                  P.S. Watch at{" "}
+                  <button type="button" aria-label="Play the onboarding video at double speed" onClick={() => playWalkthrough(2)} className="inline-block -rotate-3 bg-bronze px-1.5 font-mono font-semibold text-ink motion-safe:transition-transform hover:rotate-0 focus-visible:outline-white">2× speed</button>
+                  {" "}— we’re about saving time.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
