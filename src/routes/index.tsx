@@ -313,7 +313,7 @@ function SocialProof() {
         <div className="max-w-3xl">
           <div className="eyebrow text-mute">Trusted on board</div>
           <h2 className="mt-4 text-3xl sm:text-4xl font-semibold tracking-tight">
-            <span className="text-bronze">35+ vessels</span> started using Watch Schedule within 7 days of launch.
+            <span className="text-bronze">51 vessels</span> started using Watch Schedule within 7 days of launch.
           </h2>
         </div>
         <div className="mt-10 grid md:grid-cols-3 gap-px bg-line-2 border border-line-2">
@@ -767,8 +767,6 @@ function ImageBand2() {
 }
 
 function Pricing() {
-  // Watch Schedule is free (28 November 2026): one plan, every feature, every
-  // watch structure. Section id stays "pricing" so menu and footer links still land.
   const included = [
     "Your choice of Solo, Dual or Triple Watch — switch any time",
     "Monthly schedule generation",
@@ -785,10 +783,10 @@ function Pricing() {
         <div className="max-w-3xl">
           <div className="eyebrow text-mute">Pricing</div>
           <h2 className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight">
-            Free. Every feature, every watch structure.
+            Three months free for the first 100 vessels.
           </h2>
           <p className="mt-5 text-mute leading-relaxed max-w-2xl">
-            No card and no trial. Choose Solo, Dual or Triple Watch to match how your vessel runs — all three are free, with every feature included.
+            The launch offer covers every feature, including Solo, Dual and Triple Watch. Register by the end of 14 December 2026 (Italy time), while places last.
           </p>
         </div>
 
@@ -800,7 +798,7 @@ function Pricing() {
             </div>
             <div className="mt-2 text-[12px] font-mono uppercase tracking-widest text-mute-2">For every yacht, 30m to 100m+</div>
             <div className="mt-8 flex items-baseline gap-2">
-              <span className="text-5xl font-semibold tracking-[-0.04em] tabular-nums">Free</span>
+              <span className="text-5xl font-semibold tracking-[-0.04em] tabular-nums">3 months free</span>
             </div>
             <div className="mt-2 text-[12px] font-mono uppercase tracking-widest text-mute-2">No payment details needed</div>
             <div className="mt-8 pt-6 border-t border-line/40 flex-1 flex items-end">
@@ -864,7 +862,7 @@ function Comparison() {
 
 function FAQ() {
   const items = [
-    { q: "How much does it cost?", a: "Nothing. Solo, Dual and Triple Watch are all free, with every feature included, and you can switch between them at any time. There is no card to enter and no trial that runs out." },
+    { q: "How much does it cost?", a: "The first 100 vessels registered during our 1–14 December 2026 launch offer receive three months free from registration. All three watch structures are included. Any future charge requires your agreement." },
     { q: "Why not just use a spreadsheet?", a: "Spreadsheets work until crew availability changes, charter periods interrupt the rotation, or fairness becomes difficult to track. Watch Schedule automates these adjustments while preserving continuity across the watch schedule." },
     { q: "What happens when crew go on leave?", a: "Crew availability can be updated at any time, allowing schedules to adapt without manually rebuilding the rotation." },
     { q: "How are charter periods handled?", a: "Charter Mode pauses the normal rotation and resumes it from the correct point afterwards, helping maintain fairness across the season." },
