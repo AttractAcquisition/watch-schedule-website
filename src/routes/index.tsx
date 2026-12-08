@@ -12,7 +12,8 @@ import yachtNight from "@/assets/yacht-night.jpg";
 import officerIpad from "@/assets/officer-ipad.jpg";
 import watchScheduleLogo from "@/assets/watchschedule-logo-header-narrow.png";
 
-import { SIGN_IN, SIGN_UP } from "@/lib/site";
+import { LaunchOffer, type LaunchOfferStatus } from "@/components/LaunchOffer";
+import { SIGN_IN, SIGN_UP, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "@/lib/site";
 import { SiteFooter } from "@/components/SiteFooter";
 
 export const Route = createFileRoute("/")({
@@ -925,10 +926,22 @@ function CTA() {
 }
 
 /* ---------- root ---------- */
+async function loadLaunchOffer(signal: AbortSignal): Promise<LaunchOfferStatus | null> {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/launch_offer_status`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_PUBLISHABLE_KEY, "Content-Type": "application/json" },
+    body: "{}",
+    cache: "no-store",
+    signal,
+  });
+  return response.ok ? response.json() : null;
+}
+
 function Landing() {
   return (
     <div className="min-h-screen bg-ink text-white">
       <Header />
+      <LaunchOffer getStatus={loadLaunchOffer} />
       <Hero />
       <SocialProof />
       <Problem />
