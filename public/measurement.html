@@ -7,7 +7,7 @@ const app = 'https://app.watchschedule.com';
 window.addEventListener('message', async ({ origin, source, data }) => {
   if (origin !== app || source !== parent || !data || data.type !== 'ws-measure') return;
   const { event, id } = data;
-  if (!['CompleteRegistration', 'FirstWatchScheduleCreated'].includes(event)
+  if (!['SignupFormViewed', 'SignupSubmitted', 'CompleteRegistration', 'FirstWatchScheduleCreated'].includes(event)
       || typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id)) return;
   try {
     if (await measure(event, id)) parent.postMessage({ type: 'ws-measured', id }, app);

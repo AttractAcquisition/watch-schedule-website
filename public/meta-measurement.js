@@ -33,11 +33,11 @@ function loadPixel() {
   return loading;
 }
 export async function measure(event, eventId) {
-  if (location.hostname !== 'watchschedule.com' || !consent()) return false;
-  if (!['PageView', 'CompleteRegistration', 'FirstWatchScheduleCreated'].includes(event)) return false;
+  if (!['watchschedule.com', 'www.watchschedule.com'].includes(location.hostname) || !consent()) return false;
+  if (!['PageView', 'WalkthroughPlayed', 'SignupFormViewed', 'SignupSubmitted', 'CompleteRegistration', 'FirstWatchScheduleCreated'].includes(event)) return false;
   await loadPixel();
   if (!consent()) return false;
-  window.fbq(event === 'FirstWatchScheduleCreated' ? 'trackSingleCustom' : 'trackSingle',
+  window.fbq(['PageView', 'CompleteRegistration'].includes(event) ? 'trackSingle' : 'trackSingleCustom',
     pixelId, event, {}, eventId ? { eventID: eventId } : {});
   return true;
 }

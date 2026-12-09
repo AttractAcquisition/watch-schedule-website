@@ -1,3 +1,4 @@
+import { trackLanding } from "../components/MarketingConsent";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import {
@@ -192,6 +193,7 @@ function Hero() {
           <div className="min-w-0 lg:col-span-6">
             <video
               ref={videoRef}
+              onPlaying={() => { void trackLanding("WalkthroughPlayed"); }}
               controls
               playsInline
               preload="metadata"
