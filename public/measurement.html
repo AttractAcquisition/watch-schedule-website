@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>Watch Schedule measurement</title></head><body>
+<script type="module">
+import { measure } from './meta-measurement.js';
+const app = 'https://app.watchschedule.com';
+window.addEventListener('message', async ({ origin, source, data }) => {
+  if (origin !== app || source !== parent || !data || data.type !== 'ws-measure') return;
+  const { event, id } = data;
+  if (!['CompleteRegistration', 'FirstWatchScheduleCreated'].includes(event)
+      || typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id)) return;
+  try {
+    if (await measure(event, id)) parent.postMessage({ type: 'ws-measured', id }, app);
+  } catch { /* Ad blockers and network failures must not affect the app. */ }
+});
+</script></body></html>

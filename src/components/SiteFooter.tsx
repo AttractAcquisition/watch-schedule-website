@@ -69,6 +69,9 @@ export function SiteFooter() {
           <div className="font-mono text-[11px] uppercase tracking-widest text-mute-2">Company</div>
           <ul className="mt-4 space-y-2.5 text-[14px] text-mute">
             <li>
+              <button type="button" onClick={() => window.dispatchEvent(new Event("ws-cookie-settings"))} className="hover:text-white">Cookie settings</button>
+            </li>
+            <li>
               <Link to="/privacy" className="hover:text-white">
                 Privacy
               </Link>

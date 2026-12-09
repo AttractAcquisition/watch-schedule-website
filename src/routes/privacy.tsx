@@ -132,6 +132,9 @@ function Privacy() {
               <Strong>GitHub Pages</Strong> — hosting of the website and app files.
             </>,
             <>
+              <Strong>Meta Platforms</Strong> — with your permission, advertising measurement for landing-page visits, verified registrations and first watch schedules.
+            </>,
+            <>
               <Strong>Google Fonts</Strong> — the website loads fonts from Google, which receives
               your IP address when you visit.
             </>,
@@ -175,7 +178,7 @@ function Privacy() {
 
       <Section n={7} title="Cookies and local storage">
         <p>
-          The website does not use analytics or advertising cookies. The app stores a sign-in
+          With your permission, the Meta Pixel uses browser and ad-click identifiers (including _fbp and _fbc) to attribute visits, verified registrations and first watch schedules to advertising. Meta receives browser and connection information, such as your IP address. We do not include crew lists, rota details or account emails in these events. Use Cookie settings in the website footer to decline or withdraw. Your choice is remembered across the website and app for six months. The app stores a sign-in
           session in your browser's local storage so you stay logged in, and may remember small
           display preferences. These are strictly necessary for the service and are not used to
           track you.
