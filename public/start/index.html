@@ -101,6 +101,20 @@ header{position:sticky;top:0;z-index:50;background:rgba(8,20,35,.92);backdrop-fi
 .ey-line{display:flex;align-items:center;gap:.75rem}
 .ey-line:before{content:"";height:1px;width:2rem;background:var(--line)}
 .hero h1{margin-top:1.5rem;font-size:40px;line-height:1.02;letter-spacing:-.035em}
+.rotating-heading{display:grid}
+.rotating-heading span{grid-area:1/1;opacity:0}
+.rotating-heading span:first-child{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+  .rotating-heading span{animation:cycle-heading 14s linear infinite}
+  .rotating-heading span:nth-child(2){animation-delay:-10.5s}
+  .rotating-heading span:nth-child(3){animation-delay:-7s}
+  .rotating-heading span:nth-child(4){animation-delay:-3.5s}
+}
+@keyframes cycle-heading{
+  0%,23%{opacity:1}
+  25%,98%{opacity:0}
+  100%{opacity:1}
+}
 @media(min-width:640px){.hero h1{font-size:56px}}
 @media(min-width:1024px){.hero h1{font-size:68px}}
 .hero .lead{font-size:16px;max-width:36rem;margin-top:1.5rem}
@@ -312,7 +326,12 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
   <div class="wrap hero-in">
     <div class="hero-l">
       <div class="eyebrow ey-line">For captains and officers</div>
-      <h1>Stop Building Watch Schedules by Hand</h1>
+      <h1 class="rotating-heading" aria-label="Build Your Next Watch Schedule in Seconds">
+        <span aria-hidden="true">Build Your Next Watch Schedule in Seconds</span>
+        <span aria-hidden="true">Settle “Why Am I on Watch Again?”</span>
+        <span aria-hidden="true">Take the Guesswork Out of Who’s on Watch</span>
+        <span aria-hidden="true">Give Every Crew Member a Fair Share of Watches</span>
+      </h1>
       <p class="lead">Crew list in. A fair, fully-covered watch schedule out, with a fairness score for every crew member.</p>
       <div class="callout"><h2 class="only-open">Three months free for the first 100 vessels</h2><h2 class="only-closed">From Crew List to Published Schedule in Seconds</h2></div>
       <div class="hero-ctas">
