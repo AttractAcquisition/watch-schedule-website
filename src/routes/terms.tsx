@@ -91,7 +91,7 @@ function Terms() {
         <List
           items={[
             <>
-              Vessels registered under the 1–14 December 2026 launch offer receive their first three months free, with every feature included. The offer is limited to the first 100 vessels and closes at the end of 14 December in Italy. Registration requires no payment details.
+              Vessels registered under the 1–31 December 2026 launch offer receive their first three months free, with every feature included. The offer is limited to the first 100 vessels and closes at the end of 31 December in Italy. Registration requires no payment details.
             </>,
             <>
               If we ever introduce paid plans, we will tell account holders at least 30 days in

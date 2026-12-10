@@ -731,7 +731,7 @@ function Pricing() {
             Three months free for the first 100 vessels.
           </h2>
           <p className="mt-5 text-mute leading-relaxed max-w-2xl">
-            The launch offer covers every feature, including Solo, Dual and Triple Watch. Register by the end of 14 December 2026 (Italy time), while places last.
+            The launch offer covers every feature, including Solo, Dual and Triple Watch. Register by the end of 31 December 2026 (Italy time), while places last.
           </p>
         </div>
 
@@ -807,7 +807,7 @@ function Comparison() {
 
 function FAQ() {
   const items = [
-    { q: "How much does it cost?", a: "The first 100 vessels registered during our 1–14 December 2026 launch offer receive three months free from registration. All three watch structures are included. Any future charge requires your agreement." },
+    { q: "How much does it cost?", a: "The first 100 vessels registered during our 1–31 December 2026 launch offer receive three months free from registration. All three watch structures are included. Any future charge requires your agreement." },
     { q: "Why not just use a spreadsheet?", a: "Spreadsheets work until crew availability changes, charter periods interrupt the rotation, or fairness becomes difficult to track. Watch Schedule automates these adjustments while preserving continuity across the watch schedule." },
     { q: "What happens when crew go on leave?", a: "Crew availability can be updated at any time, allowing schedules to adapt without manually rebuilding the rotation." },
     { q: "How are charter periods handled?", a: "Charter Mode pauses the normal rotation and resumes it from the correct point afterwards, helping maintain fairness across the season." },

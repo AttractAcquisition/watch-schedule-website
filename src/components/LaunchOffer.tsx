@@ -73,7 +73,7 @@ export function LaunchOffer({ getStatus }: { getStatus: (signal: AbortSignal) =>
   const minutes = Math.ceil((end.getTime() - now) / 60_000);
   const deadline = minutes <= 1440
     ? `in ${Math.floor(minutes / 60)}h ${minutes % 60}m`
-    : "at the end of 14 December (Italy time)";
+    : "at the end of 31 December (Italy time)";
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) dismiss(); }}>
