@@ -1,9 +1,15 @@
 const $=id=>document.getElementById(id), api='https://gvpyknochnntoqsetomk.supabase.co/functions/v1/fairness-checker'
 let files=[],id,timer
 function message(s){clearTimeout(timer);$('msg').textContent=s;timer=setTimeout(()=>$('msg').textContent='',6500)}
-function show(id){for(const x of ['home','review','result'])$(x).hidden=x!==id;scrollTo(0,0)}
+function show(id){for(const x of ['home','review','result'])$(x).hidden=x!==id;$('restart').hidden=id==='home';$('back').textContent=id==='result'?'← Edit schedule':'← Back to upload'
+ document.querySelectorAll('.steps span').forEach((x,i)=>x.style.color=i===['home','review','result'].indexOf(id)?'#fff':'#a0acba')
+ scrollTo({top:0,behavior:'instant'})}
 function el(tag,parent,str=''){const x=document.createElement(tag);x.textContent=str;parent.append(x);return x}
+$('back').onclick=()=>{if(!$('result').hidden)id=undefined;show($('result').hidden?'home':'review')}
 async function request(action,data,btn,done){
+ const locks=[...document.querySelectorAll('main button,#review button,#review input,#back')].filter(x=>!x.disabled)
+ locks.forEach(x=>x.disabled=true)
+ $('panel').classList.toggle('busy',action==='scan')
  btn.disabled=true
  const old=btn.textContent
  btn.textContent=action==='scan'?'Reading watches…':'Working…'
@@ -13,21 +19,38 @@ async function request(action,data,btn,done){
  if(!res.ok)throw Error(obj.error||'Please try again.')
  done(obj)
  }catch(e){if(action==='send')$('status').textContent=e.message;else message(e.message)}
- finally{btn.disabled=false;btn.textContent=old}
+ finally{locks.forEach(x=>x.disabled=false);$("panel").classList.remove("busy");btn.disabled=false;btn.textContent=old}
 }
 function row(m={}){
  const box=el('fieldset',$('rows'))
  const name=el('input',el('label',box,'Crew name'))
  name.required=true;name.maxLength=80;name.value=m.name||''
- const dates=el('textarea',el('label',box,'Watch dates'))
- dates.placeholder='2026-12-01, 2026-12-08';dates.value=Array.isArray(m.dates)?m.dates.join(', '):''
- const remove=el('button',box,'Remove');remove.type='button';remove.onclick=()=>box.remove()
+ const dates=el('textarea',box);dates.hidden=true
+ const remove=el('button',box,'×');remove.type='button';remove.setAttribute('aria-label','Remove crew member');remove.onclick=()=>box.remove()
+ const days=el('div',box);days.className='days'
+ const values=Array.isArray(m.dates)?m.dates.map(String):[]
+ const picker=el('input',days);picker.type='date';picker.setAttribute('aria-label','Watch date')
+ const add=el('button',days,'+ Add watch');add.type='button'
+ const chips=el('div',days);chips.className='days'
+ function update(){
+ dates.value=values.join(', ');chips.replaceChildren()
+ values.forEach((date,i)=>{
+ const valid=/^\d{4}-\d\d-\d\d$/.test(date)&&Number.isFinite(Date.parse(date))
+ const chip=el('button',chips,(valid?new Date(date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}):date)+' ×')
+ chip.type='button';chip.setAttribute('aria-label','Remove watch '+date)
+ chip.onclick=()=>{values.splice(i,1);update()}
+ })
+ if(!values.length)el('small',chips,'No watches')
+ }
+ box.commit=()=>{if(picker.value){values.push(picker.value);picker.value='';update()}}
+ add.onclick=()=>{if(picker.value)box.commit();else{picker.focus();message('Select a watch date first.')}}
+ update()
 }
 function review(b){
  id=b.id;$('rows').replaceChildren();$('vessel').value=b.vessel||'';$('notes').textContent=b.notes||''
  b.crew.forEach(row);show('review');track('FairnessReviewed')
 }
-$('add').onclick=()=>row()
+$('add').onclick=()=>{row();$('rows').lastChild.querySelector('input').focus()}
 $('manual').onclick=()=>review({crew:[{},{}]})
 $('photo').onclick=()=>$('cam').click()
 $('upload').onclick=()=>$('pick').click()
@@ -36,10 +59,16 @@ function list(){
  files.forEach((f,i)=>el('button',$('files'),f.name+' ×').onclick=()=>{files.splice(i,1);list()})
  $('scan').hidden=!files.length
 }
-for(const x of ['cam','pick'])$(x).onchange=e=>{
- const next=files.concat([...e.target.files]);e.target.value=''
+for(const x of ['cam','pick'])$(x).onchange=e=>{selectFiles([...e.target.files]);e.target.value=''}
+const panel=$('panel')
+panel.ondragover=e=>{e.preventDefault();panel.classList.add('over')}
+panel.ondragleave=()=>panel.classList.remove('over')
+panel.ondrop=e=>{e.preventDefault();panel.classList.remove('over');if(!$('upload').disabled)selectFiles([...e.dataTransfer.files])}
+function selectFiles(picked){
+ if(picked.some(f=>!['image/png','image/jpeg','image/webp','application/pdf'].includes(f.type)))return message('Please use a JPG, PNG, WebP or PDF. For HEIC, try a screenshot.')
+ const next=files.concat(picked)
  if(next.some(f=>f.size>5*1024*1024)||next.length>5||next.some(f=>f.type==='application/pdf'&&next.length>1)||next.reduce((n,f)=>n+f.size,0)>12582912)return message('Choose up to five images or one PDF, 5 MB each, under 12 MB total.')
- files=next;list()
+ files=next;list();if(files.length)$('scan').scrollIntoView({block:'nearest'})
 }
 $('scan').onclick=()=>{
  const form=new FormData();files.forEach(f=>form.append('file',f))
@@ -47,12 +76,14 @@ $('scan').onclick=()=>{
 }
 $('edit').onsubmit=e=>{
  e.preventDefault()
+ for(const box of $('rows').children)box.commit()
  const crew=[...$('rows').children].map(box=>({name:box.querySelector('input').value.trim(),dates:box.querySelector('textarea').value.split(/[,\s]+/).filter(Boolean)}))
  if(crew.length<2)return message('Include at least two eligible crew.')
- request('score',{crew,id,vessel:$('vessel').value},e.submitter,b=>{id=b.id;render(b.report);track("FairnessScored")})
+ request('score',{crew,id,vessel:$('vessel').value},e.submitter||$('edit').querySelector('.gold'),b=>{id=b.id;render(b.report);track("FairnessScored")})
 }
 const modes=['The Roast','Crew Awards','Investigation','The Mix']
 function render(r){
+ $('tell').disabled=false;$('status').textContent='';$('address').value=''
  const a=[...r.crewScores].sort((x,y)=>y.weightedLoad-x.weightedLoad)
  const top=a[0],low=a.at(-1),count=a.reduce((s,m)=>s+m.totalWatches,0)
  const score=r.scheduleFairnessScore
@@ -114,7 +145,7 @@ $('mail').onsubmit=e=>{
  })
 }
 $('share').onclick=async()=>{
- const text='WatchSchedule · '+$('paper').innerText+'\nhttps://watchschedule.com/fairness-checker'
+ const text='WatchSchedule · '+$('boat').textContent+' · '+$('dial').textContent+'\n'+$('metrics').innerText+'\n'+$('story').innerText+'\n'+$('stats').parentElement.innerText+'\nhttps://watchschedule.com/fairness-checker'
  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);message('Report copied')}}catch(e){if(e.name!=='AbortError')message('Try Print / Save PDF instead.')}
 }
 if(location.hash.startsWith('#stop=')){
