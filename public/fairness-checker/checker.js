@@ -149,6 +149,22 @@ $('edit').onsubmit=e=>{
  request('score',{crew:crew.map(({name,dates})=>({name,dates})),id,vessel:$('vessel').value},e.submitter||$('edit').querySelector('.gold'),b=>{id=b.id;render(b.report);track("FairnessScored")})
 }
 const modes=['The Roast','Crew Awards','Investigation','The Mix']
+function emblem(parent,key){
+ const shapes={
+ flame:'M12 22C3 22 2 13 7 8q0 4 3 4Q8 6 14 2c0 6 7 7 6 13q-1 7-8 7ZM10 21q-2-3 3-7 3 4 1 7',
+ cup:'M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v6m-5 0h10',
+ search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-2 6 6 6M7 12V9m3 3V6m3 6v-2',
+ mix:'M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5',
+ calendar:'M3 5h18v16H3ZM3 10h18M8 3v4m8-4v4M7 14h2m3 0h2m3 0h1M7 17h2',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+ clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l4 2',
+ helm:'M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM2 12h20M12 2v20M5 5l14 14M5 19 19 5'
+ }
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path')
+ for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v)
+ path.setAttribute('d',shapes[key]);svg.append(path);parent.prepend(svg)
+}
+let shareText=''
 function render(r){
  $('tell').disabled=false;$('status').textContent='';$('address').value=''
  const a=[...r.crewScores].sort((x,y)=>y.weightedLoad-x.weightedLoad)
@@ -157,7 +173,12 @@ function render(r){
  $('boat').textContent=$('vessel').value||'WATCH SCHEDULE'
  $('dial').textContent=score;el('span',$('dial'),'/ 100');$('dial').style.setProperty('--arc',score+'%')
  $('headline').textContent=score>=95?'Someone buy the Chief a coffee.':score>=80?'Nearly shipshape.':'Worth a chat in the crew mess.'
- $('metrics').textContent=count+' watches · '+a.length+' crew · Rotation stability '+r.rotationStabilityScore+'/100 · Average crew score '+r.averageCrewFairnessScore+'/100'
+ $('metrics').textContent=count+' watches · '+a.length+' crew'
+ $('breakdown').replaceChildren()
+ for(const [title,value] of [['Rotation stability',r.rotationStabilityScore],['Average crew score',r.averageCrewFairnessScore]]){
+ const axis=el('div',$('breakdown'),title)
+ const valueNode=el('b',axis,value);el('span',valueNode,'/100')
+ }
  $('stats').replaceChildren()
  for(const m of a){
  const tr=el('tr',$('stats'))
@@ -173,8 +194,48 @@ function render(r){
  const advice=equal?'Everyone has the same weighted load.': 'Check whether '+light+' ('+low.weightedLoad+' points) could take a future watch for '+heavy+' without creating consecutive watches.'
  function view(i){
  ;[...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
- const story=$('story');story.replaceChildren();el('h2',story,modes[i])
- function card(title,body){const c=el('article',story);el('h3',c,title);el('p',c,body)}
+ const lines=['WatchSchedule · '+$('boat').textContent,'Fairness score '+score+'/100',$('metrics').textContent,'Rotation stability '+r.rotationStabilityScore+'/100 · Average crew score '+r.averageCrewFairnessScore+'/100','',modes[i]]
+ const story=$('story');story.replaceChildren();story.className=['roast','awards','inquiry','mix'][i];el('h2',story,modes[i])
+ function card(title,body){
+ lines.push('',title,body)
+ const c=el('article',story),n=story.children.length-2
+ const subject=title.includes('Weekend Warrior')?leaders('weekendCount'):title.includes('Shore Leave')?light:title.includes('Heavy Lifter')?heavy:title.includes('breather')?leaders('consecutiveDutyRisk'):''
+ const names=[heavy,light,leaders('weekendCount'),leaders('consecutiveDutyRisk')]
+ if(i===3&&n===0){
+ c.className='lead'
+ const figure=el('div',c,'+'+top.fairnessDebt)
+ el('span',figure,'points above average')
+ }else{
+ const mark=el('div',c);mark.className='mark';mark.setAttribute('aria-hidden','true')
+ if(i===2){
+ const num=title.match(/^(\d+) \/ /)
+ mark.textContent=num?num[1]:'+';title=title.replace(/^\d+ \/ /,'')
+ }else{
+ const symbol=i===1?(title.includes('Weekend')?'calendar':title.includes('Shore')?'sun':title.startsWith('⏱')?'clock':'cup'):i===3?(n===1?'calendar':'helm'):['flame','calendar','sun','clock'][n]
+ emblem(mark,symbol)
+ }
+ }
+ if(i===1)title=title.slice(title.indexOf(' ')+1)
+ el('h3',c,title)
+ if(i===1&&subject){
+ el('strong',c,subject).className='winner'
+ if(body.startsWith(subject+' — '))body=body.slice(subject.length+3)
+ }
+ const p=el('p',c)
+ const prefix=names.find(name=>body.startsWith(name+' — '))
+ if(prefix){el('strong',p,prefix);p.append(body.slice(prefix.length))}else p.textContent=body
+ if(i===2&&n===0){
+ const chart=el('div',c);chart.className='chart';chart.setAttribute('aria-label','Weighted points by crew member')
+ for(const m of a){
+ const line=el('div',chart)
+ el('span',line,m.crewName)
+ const bar=el('i',line)
+ bar.style.setProperty('--width',100*m.weightedLoad/Math.max(top.weightedLoad,1)+'%')
+ bar.style.setProperty('--fill',m.fairnessDebt>0?'#edc583':'#90cec5')
+ el('b',line,m.weightedLoad)
+ }
+ }
+ }
  if(i===0){
  card(equal?'The roast has been cancelled.':'Did someone move into the bridge?',equal?advice:fact+' At this rate the bridge needs a forwarding address.')
  card(weekend?'Saturday called. It misses you.':'The weekend is safe.',sat)
@@ -197,8 +258,10 @@ function render(r){
  card('The weekend awards',sat+(weekend?' First dibs on the next Saturday ashore?':''))
  card('Over to the Chief',advice)
  }
+ lines.push('','Crew · Watches · Wknd · Points · Score',...a.map(m=>[m.crewName,m.totalWatches,m.weekendCount,m.weightedLoad,m.score].join(' · ')),'','Assumes equal eligibility. Leave, rank, shift length and past rotations may change the picture.','https://watchschedule.com/fairness-checker')
+ shareText=lines.join('\n')
  }
- $('tabs').replaceChildren();modes.forEach((s,i)=>el('button',$('tabs'),s).onclick=()=>view(i));view(3)
+ $('tabs').replaceChildren();modes.forEach((s,i)=>{const b=el('button',$('tabs'),s);emblem(b,['flame','cup','search','mix'][i]);b.onclick=()=>view(i)});view(3)
  $('preview').textContent='Fairness '+score+'/100 · Stability '+r.rotationStabilityScore+'/100 · '+a.length+' crew · '+Math.min(...a.map(m=>m.totalWatches))+'–'+Math.max(...a.map(m=>m.totalWatches))+' watches per person · Peak excess '+r.highestFairnessDebt+' points.'
  $('tell').textContent='Send anonymously to the C/O →'
  show('result')
@@ -212,7 +275,7 @@ $('mail').onsubmit=e=>{
  })
 }
 $('share').onclick=async()=>{
- const text='WatchSchedule · '+$('boat').textContent+' · '+$('dial').textContent+'\n'+$('metrics').innerText+'\n'+$('story').innerText+'\n'+$('stats').parentElement.innerText+'\nhttps://watchschedule.com/fairness-checker'
+ const text=shareText
  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);message('Report copied')}}catch(e){if(e.name!=='AbortError')message('Try Print / Save PDF instead.')}
 }
 if(location.hash.startsWith('#stop=')){
