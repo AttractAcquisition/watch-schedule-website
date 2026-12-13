@@ -298,6 +298,6 @@ body:has(#result:not([hidden])) .steps{display:none}
 <p>Sharing and saving include names.</p><button id=share>Share report</button> <button onclick="print()">Print / Save PDF</button>
 <div id=bar><button class=gold id=tell>Send anonymously to the C/O →</button></div></section>
 <section class=restart hidden id=restart><button id=back>← Back</button></section>
-<dialog id=modal><form id=mail><h2>Should we tell the Chief?</h2><p id=preview></p><p>We send a summary via Resend without names, vessel, dates or photos. Someone familiar with the schedule may still recognise it. We retain the recipient address with the report.</p><label>Chief Officer or schedule maker<input autocomplete=email inputmode=email type=email required id=address placeholder="chief@example.com"></label>
+<dialog id=modal><form id=mail><h2>Should we tell the Chief?</h2><p id=preview></p><p>We’ll send the Chief the numbers via Resend. No crew names, vessel name, dates or photos. The Chief might still recognise the rota. They did write it, after all. 😉</p><p>We keep the recipient’s email address with the report.</p><label>Chief Officer or schedule maker<input autocomplete=email inputmode=email type=email required id=address placeholder="chief@example.com"></label>
 <button class=gold id=send>Send anonymously</button> <button type=button id=cancel>Close</button><p role=status id=status></p></form></dialog>
 <script type=module src="./checker.js?v=8"></script></html>
