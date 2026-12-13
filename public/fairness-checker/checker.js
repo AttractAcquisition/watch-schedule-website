@@ -117,7 +117,10 @@ function review(b){
  const dates=crew.flatMap(m=>m.dates).sort()
  if(dates.some(d=>!/^\d{4}-\d\d-\d\d$/.test(d)||!Number.isFinite(Date.parse(d))||!new Date(d).toISOString().startsWith(d)))return message('Some dates could not be read. Try a clearer schedule or enter manually.')
  const now=new Date()
- month=dates.length?new Date(dates[0].slice(0,7)+'-01T00:00:00Z'):new Date(Date.UTC(now.getFullYear(),now.getMonth(),1))
+ const thisMonth=new Date(Date.UTC(now.getFullYear(),now.getMonth(),1))
+ const current=thisMonth.toISOString().slice(0,7)
+ const months=dates.map(d=>d.slice(0,7))
+ month=!months.length||months.includes(current)?thisMonth:new Date(months[0]+'-01T00:00:00Z')
  draw();show('review');track('FairnessReviewed')
 }
 $('manual').onclick=()=>review({crew:[]})
@@ -167,7 +170,8 @@ function emblem(parent,key){
 let shareText=''
 function render(r){
  $('tell').disabled=false;$('status').textContent='';$('address').value=''
- const a=[...r.crewScores].sort((x,y)=>y.weightedLoad-x.weightedLoad)
+ const a=[...r.crewScores].sort((x,y)=>x.score-y.score||y.totalWatches-x.totalWatches)
+ const rank=m=>'#'+(1+a.findIndex(x=>x.score===m.score))
  const top=a[0],low=a.at(-1),count=a.reduce((s,m)=>s+m.totalWatches,0)
  const score=r.scheduleFairnessScore
  $('boat').textContent=$('vessel').value||'WATCH SCHEDULE'
@@ -182,17 +186,19 @@ function render(r){
  $('stats').replaceChildren()
  for(const m of a){
  const tr=el('tr',$('stats'))
- for(const val of [m.crewName,m.totalWatches,m.weekendCount,m.weightedLoad,m.score])el('td',tr,val)
+ for(const val of [m.crewName,m.totalWatches,m.weekendCount,rank(m),m.score])el('td',tr,val)
  }
  const leaders=(key,v=Math.max(...a.map(m=>m[key])))=>a.filter(m=>m[key]===v).map(m=>m.crewName).join(', ')
- const heavy=leaders('weightedLoad'),light=leaders('weightedLoad',low.weightedLoad)
+ const high=a.filter(m=>m.heaviest),least=a.filter(m=>m.lightest)
+ const named=list=>list.map(m=>m.crewName).join(', ')
+ const heavy=named(high.length?high:[top]),light=named(least.length?least:[low])
+ const scores=list=>list.map(m=>m.crewName+' '+m.score+'/100').join(' · ')
+ const equal=high.length?high.length===a.length:top.score===low.score
  const weekend=Math.max(...a.map(m=>m.weekendCount)),pairs=Math.max(...a.map(m=>m.consecutiveDutyRisk))
- const fact=heavy+' — '+top.weightedLoad+(top.weightedLoad===1?' weighted point, ':' weighted points, ')+top.fairnessDebt+' above the crew average.'
+ const fact=equal?'Everyone shares the same workload.':heavy+' — '+(high.length>1?'the heaviest workloads on the rota. Fairness scores: '+scores(high):'the heaviest workload on the rota. Fairness score: '+(high[0]||top).score+'/100.')
  const rest=pairs?leaders('consecutiveDutyRisk')+' — '+pairs+(pairs===1?' pair of consecutive watch days.':' pairs of consecutive watch days.')+' Try spacing those duties out.':'No back-to-back days. A win for the crew.'
  const sat=weekend?leaders('weekendCount')+' — '+weekend+(weekend===1?' weekend duty':' weekend duties')+', the highest count onboard.':'No ordinary weekend duties on this schedule.'
- const equal=top.weightedLoad===low.weightedLoad
- const units=v=>v===1?' point':' points'
- const advice=equal?'Everyone has the same weighted load.': 'Check whether '+light+' ('+low.weightedLoad+units(low.weightedLoad)+') could take a future watch for '+heavy+' without creating consecutive watches.'
+ const advice=equal?'Everyone has the same workload.':'Check whether '+light+' could take a future watch for '+heavy+' without creating consecutive watches.'
  function view(i){
  ;[...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
  const lines=['WatchSchedule · '+$('boat').textContent,'Fairness score '+score+'/100',$('metrics').textContent,'Rotation stability '+r.rotationStabilityScore+'/100 · Average crew score '+r.averageCrewFairnessScore+'/100','',modes[i]]
@@ -204,8 +210,8 @@ function render(r){
  const names=[heavy,light,leaders('weekendCount'),leaders('consecutiveDutyRisk')]
  if(i===3&&n===0){
  c.className='lead'
- const figure=el('div',c,'+'+top.fairnessDebt)
- figure.className='figure';el('span',figure,top.fairnessDebt===1?' point above average':' points above average')
+ const figure=el('div',c,top.score+'/100')
+ figure.className='figure';el('span',figure,' lowest crew fairness score')
  }else{
  const mark=el('div',c);mark.className='mark';mark.setAttribute('aria-hidden','true')
  if(i===2){
@@ -226,44 +232,44 @@ function render(r){
  const prefix=names.find(name=>body.startsWith(name+' — '))
  if(prefix){el('strong',p,prefix);p.append(body.slice(prefix.length))}else p.textContent=body
  if(i===2&&n===0){
- const chart=el('div',c);chart.className='chart';chart.setAttribute('aria-label','Weighted points by crew member')
+ const chart=el('div',c);chart.className='chart';chart.setAttribute('aria-label','Individual fairness scores out of 100')
  for(const m of a){
  const line=el('div',chart)
  el('span',line,m.crewName)
  const bar=el('i',line)
- bar.style.setProperty('--width',100*m.weightedLoad/Math.max(top.weightedLoad,1)+'%')
- bar.style.setProperty('--fill',m.fairnessDebt>0?'#edc583':'#90cec5')
- el('b',line,m.weightedLoad)
+ bar.style.setProperty('--width',m.score+'%')
+ bar.style.setProperty('--fill',m.score<r.averageCrewFairnessScore?'#edc583':'#90cec5')
+ el('b',line,m.score+'/100')
  }
  }
  }
  if(i===0){
  card(equal?'The roast has been cancelled.':'Did someone move into the bridge?',equal?advice:fact+' At this rate the bridge needs a forwarding address.')
  card(weekend?'Saturday called. It misses you.':'The weekend is safe.',sat)
- if(!equal)card('Meanwhile, '+light+'…','The lightest load at '+low.weightedLoad+units(low.weightedLoad)+'. If there’s a secret to this, the crew mess would like a tutorial.')
+ if(!equal)card('Meanwhile, '+light+'…','The lightest workload on the rota. If there’s a secret to this, the crew mess would like a tutorial.')
  card('A quiet word with the calendar',rest)
  }else if(i===1){
  card(equal?'🏆 Shared honours':'🏋 The Heavy Lifter',equal?advice:fact)
  if(weekend)card('📅 Weekend Warrior',sat)
- if(!equal)card('🍹 Best Shore Leave Potential',light+' — lowest weighted load at '+low.weightedLoad+'.')
+ if(!equal)card('🍹 Best Shore Leave Potential',light+' — Lightest workload on the rota.')
  card(pairs?'⏱ Due a breather':'⏱ Best spacing',rest)
  }else if(i===2){
- card('01 / Workload',fact+' The gap from highest to lowest is '+(top.weightedLoad-low.weightedLoad).toFixed(2)+' points.')
+ card('01 / Workload',fact+' Crew fairness scores range from '+top.score+'/100 to '+low.score+'/100.')
  card('02 / Weekends',sat)
  const special=a.filter(m=>m.fridayCount||m.christmasCount)
  if(special.length)card('The dates that cost extra',special.map(m=>m.crewName+' — Fridays '+m.fridayCount+', festive duties '+m.christmasCount).join(' · '))
  card('03 / Recovery',rest)
  card('04 / Next rotation',advice)
  }else{
- card(equal?'An even split. The Chief can relax.':'Who needs a break?',fact+' '+rest)
+ card(equal?'An even split. The Chief can relax.':'Who needs a break?',leaders('score',top.score)+' — '+(top.score===low.score?'everyone has the same fairness score.':'lowest fairness score on the rota.')+' '+rest)
  card('The weekend awards',sat+(weekend?' First dibs on the next Saturday ashore?':''))
  card('Over to the Chief',advice)
  }
- lines.push('','Crew · Watches · Wknd · Points · Score',...a.map(m=>[m.crewName,m.totalWatches,m.weekendCount,m.weightedLoad,m.score].join(' · ')),'','Assumes equal eligibility. Leave, rank, shift length and past rotations may change the picture.','https://watchschedule.com/fairness-checker')
+ lines.push('','Crew · Watches · Wknd · Place · Score',...a.map(m=>[m.crewName,m.totalWatches,m.weekendCount,rank(m),m.score].join(' · ')),'','Assumes equal eligibility. Leave, rank, shift length and past rotations may change the picture.','https://watchschedule.com/fairness-checker')
  shareText=lines.join('\n')
  }
- $('tabs').replaceChildren();modes.forEach((s,i)=>{const b=el('button',$('tabs'),s);emblem(b,['flame','cup','search','mix'][i]);b.onclick=()=>view(i)});view(3)
- $('preview').textContent='Fairness '+score+'/100 · Stability '+r.rotationStabilityScore+'/100 · '+a.length+' crew · '+Math.min(...a.map(m=>m.totalWatches))+'–'+Math.max(...a.map(m=>m.totalWatches))+' watches per person · Peak excess '+r.highestFairnessDebt+' points.'
+ $('tabs').replaceChildren();modes.forEach((s,i)=>{const b=el('button',$('tabs'),s);emblem(b,['flame','cup','search','mix'][i]);b.onclick=()=>view(i)});view(1)
+ $('preview').textContent='Fairness '+score+'/100 · Stability '+r.rotationStabilityScore+'/100 · '+a.length+' crew · '+Math.min(...a.map(m=>m.totalWatches))+'–'+Math.max(...a.map(m=>m.totalWatches))+' watches per person.'
  $('tell').textContent='Send anonymously to the C/O →'
  show('result')
 }

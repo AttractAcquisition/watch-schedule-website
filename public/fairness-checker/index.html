@@ -136,7 +136,12 @@ body:has(#review:not([hidden])) .steps{margin-bottom:18px}
 #calendar>div:empty{background:#091829}
 #calendar button{margin:0;min-height:0;width:100%;padding:0;border:0;line-height:1.25;border-radius:5px;font-size:14px}
 #calendar .day{background:transparent;color:#c9d7e6;text-align:left;padding:4px}
-#calendar .day:after{content:'';position:absolute;inset:0}
+#calendar button.day{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:flex-start;width:100%;height:100%;padding:5px 7px;transform:none;touch-action:manipulation}
+#calendar button.day:hover{background:#ffffff0d}
+#calendar>div:not(:empty){padding-top:29px}
+#calendar button.watch:active{transform:none}
+#calendar>div,#calendar button{scroll-margin-bottom:110px}
+#calendar button.day:focus-visible{outline-offset:-3px}
 #calendar .weekend .day{color:#ecc68e}
 #calendar .watch{position:relative;z-index:1;background:var(--tint);color:#071624;padding:7px 3px}
 #calendar .watch:hover{filter:brightness(1.16)}
@@ -219,7 +224,7 @@ body:has(#result:not([hidden])) .steps{display:none}
 #story.inquiry article:first-of-type .mark{top:7px}
 #story.inquiry .mark{font:14px var(--mono);border-radius:7px;background:#132b44}
 #story .chart{margin-top:16px}
-.chart>div{display:grid;grid-template-columns:minmax(75px,26%) 1fr 45px;gap:10px;align-items:center;padding:5px 0;color:inherit;font:14px var(--sans)}
+.chart>div{display:grid;grid-template-columns:minmax(75px,26%) 1fr 64px;gap:10px;align-items:center;padding:5px 0;color:inherit;font:14px var(--sans)}
 .chart i{display:block;height:8px;background:#30465d;border-radius:3px;overflow:hidden}
 .chart i:before{content:'';display:block;height:100%;background:var(--fill);width:var(--width)}
 .chart b{text-align:right;font-weight:500}
@@ -291,13 +296,13 @@ body:has(#result:not([hidden])) .steps{display:none}
 <button id=unassign>Remove this watch</button><p role=status id=warning></p></dialog>
 <section hidden id=result>
 <div id=paper><small id=boat></small><article id=summary><div id=dial></div><div><small>FAIRNESS SCORE</small><h2 id=headline></h2><p id=metrics></p></div><div id=breakdown></div></article>
-<details><summary>How did we score this?</summary><p>Most dates count as 1 point, Fridays 1.25 and weekends 1.5. Festive dates override those weights at 2–2.5. Each crew score starts at 100 and loses 8 per point above average and 5 per consecutive day pair. The schedule blends 75% average crew score with 25% rotation stability, then subtracts twice the largest excess load. Stability drops 8 per consecutive pair.</p></details>
+<details><summary>How did we score this?</summary><p>Built by a Captain and an ETO, WatchSchedule’s proprietary Fairness Engine uses maths to assess how the crew shares the workload. AI reads your uploaded schedule, and you confirm the assignments. The engine then looks beyond the number of watches to see who’s covering weekends and festive dates, who’s on back-to-back duties and who might be due a break.</p></details>
 <nav id=tabs aria-label="Choose your report style"></nav><div id=story aria-live=polite></div>
-<h2>The numbers</h2><div style="overflow:auto"><table><thead><tr><th>Crew</th><th>Watches</th><th>Wknd</th><th>Points</th><th>Score</th></tr></thead><tbody id=stats></tbody></table></div>
+<h2>The numbers</h2><p>Lowest fairness score first. Matching scores share a place.</p><div style="overflow:auto"><table><thead><tr><th>Crew</th><th>Watches</th><th>Wknd</th><th>Place</th><th>Score</th></tr></thead><tbody id=stats></tbody></table></div>
 <p>Assumes equal eligibility. Leave, rank, shift length and past rotations may change the picture. Festive dates count separately from weekends.</p></div>
 <p>Sharing and saving include names.</p><button id=share>Share report</button> <button onclick="print()">Print / Save PDF</button>
 <div id=bar><button class=gold id=tell>Send anonymously to the C/O →</button></div></section>
 <section class=restart hidden id=restart><button id=back>← Back</button></section>
-<dialog id=modal><form id=mail><h2>Should we tell the Chief?</h2><p id=preview></p><p>We’ll send the Chief the numbers via Resend. No crew names, vessel name, dates or photos. The Chief might still recognise the rota. They did write it, after all. 😉</p><p>We keep the recipient’s email address with the report.</p><label>Chief Officer or schedule maker<input autocomplete=email inputmode=email type=email required id=address placeholder="chief@example.com"></label>
+<dialog id=modal><form id=mail><h2>Should we tell the Chief?</h2><p id=preview></p><p>We’ll do the talking. You practise your surprised face. 😉</p><p>The Chief gets a summary without names, vessel details, dates or photos. They may still recognise the schedule.</p><p>We keep the recipient’s email address with the report.</p><label>Chief Officer or schedule maker<input autocomplete=email inputmode=email type=email required id=address placeholder="chief@example.com"></label>
 <button class=gold id=send>Send anonymously</button> <button type=button id=cancel>Close</button><p role=status id=status></p></form></dialog>
-<script type=module src="./checker.js?v=8"></script></html>
+<script type=module src="./checker.js?v=9"></script></html>

@@ -72,7 +72,20 @@ Deno.serve(async req=>{
  const row={vessel:b.vessel,roster,report}
  const {data}=await (b.id?db.from("ws_checks").update(row).eq("id",b.id).is("report",null):db.from("ws_checks").insert(row)).select("id").single()
  check(data,"Could not save. Please start again.")
- return reply({report,id:data.id})
+ const loads=report.crewScores.map(m=>m.weightedLoad)
+ const max=Math.max(...loads),min=Math.min(...loads)
+ const publicReport={
+   scheduleFairnessScore:report.scheduleFairnessScore,
+   averageCrewFairnessScore:report.averageCrewFairnessScore,
+   rotationStabilityScore:report.rotationStabilityScore,
+   crewScores:report.crewScores.map(m=>({
+     crewName:m.crewName,score:m.score,totalWatches:m.totalWatches,
+     weekendCount:m.weekendCount,fridayCount:m.fridayCount,christmasCount:m.christmasCount,
+     consecutiveDutyRisk:m.consecutiveDutyRisk,
+     heaviest:m.weightedLoad===max,lightest:m.weightedLoad===min
+   }))
+ }
+ return reply({report:publicReport,id:data.id})
  }
  check(action==="send"&&typeof b.email==="string"&&b.email.length<=254&&/^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i.test(b.email))
  check(env("RESEND_API_KEY"),"Email delivery is being configured. Please save your report.")
@@ -87,7 +100,7 @@ Deno.serve(async req=>{
  const {data:lock}=await db.from("ws_checks").update({recipient,sent_at:new Date().toISOString()}).eq("id",b.id).is("sent_at",null).select("id").single()
  check(lock,"Already sent.")
  const r=row.report, counts=r.crewScores.map((m:any)=>m.totalWatches)
- const text=["Hi Chief,","Someone onboard has called for a VAR check. We brought the maths.","Fairness score "+r.scheduleFairnessScore+"/100 · Rotation stability "+r.rotationStabilityScore+"/100",counts.length+" crew. Watches per person ranged from "+Math.min(...counts)+" to "+Math.max(...counts)+". The largest weighted workload above average was "+r.highestFairnessDebt+" points.","This crew-submitted snapshot assumes equal eligibility. Check leave and role restrictions before changing watches.","Build your next watch schedule at https://watchschedule.com/start","Fair winds,\nWatchSchedule","Stop future reports: "+"https://watchschedule.com/fairness-checker/#stop="+pref.token].join("\n\n")
+ const text=["Hi Chief,","Someone onboard has called for a VAR check. We brought the maths.","Fairness score "+r.scheduleFairnessScore+"/100 · Rotation stability "+r.rotationStabilityScore+"/100",counts.length+" crew. Watches per person ranged from "+Math.min(...counts)+" to "+Math.max(...counts)+". Average crew fairness score: "+r.averageCrewFairnessScore+"/100.","This crew-submitted snapshot assumes equal eligibility. Check leave and role restrictions before changing watches.","Build your next watch schedule at https://watchschedule.com/start","Fair winds,\nWatchSchedule","Stop future reports: "+"https://watchschedule.com/fairness-checker/#stop="+pref.token].join("\n\n")
  const res=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+env("RESEND_API_KEY"),"Content-Type":"application/json","Idempotency-Key":row.report?"fair-"+b.id:""},body:JSON.stringify({from:"WatchSchedule <reports@watchschedule.com>",to:[recipient],subject:"Your crew has requested a VAR check",text})})
  if(!res.ok){
  await db.from("ws_checks").update({recipient:null,sent_at:null}).eq("id",b.id)
