@@ -194,7 +194,7 @@ body:has(#result:not([hidden])) .steps{display:none}
 #story p{margin:9px 0 0;color:#c1cfdd;line-height:1.55;font-size:15px;white-space:pre-line}
 #story strong{font-weight:650;color:var(--gold)}
 #story article > small{display:block;margin-bottom:9px}
-#story article:last-child:nth-child(even){grid-column:1/-1}
+#story.awards article:last-child:nth-child(even){grid-column:1/-1}
 #story .mark{display:grid;place-items:center;color:var(--gold);margin-bottom:16px;width:38px;height:38px;border:1px solid #ffffff26;border-radius:50%}
 #story .figure{font-size:32px;font-weight:600;line-height:1.2;letter-spacing:-.045em;margin-bottom:14px}
 #story .figure span{font-size:13px;font-weight:500;letter-spacing:0;margin-left:8px}
@@ -300,4 +300,4 @@ body:has(#result:not([hidden])) .steps{display:none}
 <section class=restart hidden id=restart><button id=back>← Back</button></section>
 <dialog id=modal><form id=mail><h2>Should we tell the Chief?</h2><p id=preview></p><p>We send a summary via Resend without names, vessel, dates or photos. Someone familiar with the schedule may still recognise it. We retain the recipient address with the report.</p><label>Chief Officer or schedule maker<input autocomplete=email inputmode=email type=email required id=address placeholder="chief@example.com"></label>
 <button class=gold id=send>Send anonymously</button> <button type=button id=cancel>Close</button><p role=status id=status></p></form></dialog>
-<script type=module src="./checker.js?v=7"></script></html>
+<script type=module src="./checker.js?v=8"></script></html>

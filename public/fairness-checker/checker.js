@@ -187,11 +187,12 @@ function render(r){
  const leaders=(key,v=Math.max(...a.map(m=>m[key])))=>a.filter(m=>m[key]===v).map(m=>m.crewName).join(', ')
  const heavy=leaders('weightedLoad'),light=leaders('weightedLoad',low.weightedLoad)
  const weekend=Math.max(...a.map(m=>m.weekendCount)),pairs=Math.max(...a.map(m=>m.consecutiveDutyRisk))
- const fact=heavy+' — '+top.weightedLoad+ ' weighted points, '+top.fairnessDebt+' above the crew average.'
+ const fact=heavy+' — '+top.weightedLoad+(top.weightedLoad===1?' weighted point, ':' weighted points, ')+top.fairnessDebt+' above the crew average.'
  const rest=pairs?leaders('consecutiveDutyRisk')+' — '+pairs+(pairs===1?' pair of consecutive watch days.':' pairs of consecutive watch days.')+' Try spacing those duties out.':'No back-to-back days. A win for the crew.'
  const sat=weekend?leaders('weekendCount')+' — '+weekend+(weekend===1?' weekend duty':' weekend duties')+', the highest count onboard.':'No ordinary weekend duties on this schedule.'
  const equal=top.weightedLoad===low.weightedLoad
- const advice=equal?'Everyone has the same weighted load.': 'Check whether '+light+' ('+low.weightedLoad+' points) could take a future watch for '+heavy+' without creating consecutive watches.'
+ const units=v=>v===1?' point':' points'
+ const advice=equal?'Everyone has the same weighted load.': 'Check whether '+light+' ('+low.weightedLoad+units(low.weightedLoad)+') could take a future watch for '+heavy+' without creating consecutive watches.'
  function view(i){
  ;[...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
  const lines=['WatchSchedule · '+$('boat').textContent,'Fairness score '+score+'/100',$('metrics').textContent,'Rotation stability '+r.rotationStabilityScore+'/100 · Average crew score '+r.averageCrewFairnessScore+'/100','',modes[i]]
@@ -204,7 +205,7 @@ function render(r){
  if(i===3&&n===0){
  c.className='lead'
  const figure=el('div',c,'+'+top.fairnessDebt)
- el('span',figure,'points above average')
+ figure.className='figure';el('span',figure,top.fairnessDebt===1?' point above average':' points above average')
  }else{
  const mark=el('div',c);mark.className='mark';mark.setAttribute('aria-hidden','true')
  if(i===2){
@@ -239,7 +240,7 @@ function render(r){
  if(i===0){
  card(equal?'The roast has been cancelled.':'Did someone move into the bridge?',equal?advice:fact+' At this rate the bridge needs a forwarding address.')
  card(weekend?'Saturday called. It misses you.':'The weekend is safe.',sat)
- if(!equal)card('Meanwhile, '+light+'…','The lightest load at '+low.weightedLoad+' points. If there’s a secret to this, the crew mess would like a tutorial.')
+ if(!equal)card('Meanwhile, '+light+'…','The lightest load at '+low.weightedLoad+units(low.weightedLoad)+'. If there’s a secret to this, the crew mess would like a tutorial.')
  card('A quiet word with the calendar',rest)
  }else if(i===1){
  card(equal?'🏆 Shared honours':'🏋 The Heavy Lifter',equal?advice:fact)
