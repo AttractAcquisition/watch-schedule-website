@@ -21,37 +21,106 @@ async function request(action,data,btn,done){
  }catch(e){if(action==='send')$('status').textContent=e.message;else message(e.message)}
  finally{locks.forEach(x=>x.disabled=false);$("panel").classList.remove("busy");btn.disabled=false;btn.textContent=old}
 }
-function row(m={}){
- const box=el('fieldset',$('rows'))
- const name=el('input',el('label',box,'Crew name'))
- name.required=true;name.maxLength=80;name.value=m.name||''
- const dates=el('textarea',box);dates.hidden=true
- const remove=el('button',box,'×');remove.type='button';remove.setAttribute('aria-label','Remove crew member');remove.onclick=()=>box.remove()
- const days=el('div',box);days.className='days'
- const values=Array.isArray(m.dates)?m.dates.map(String):[]
- const picker=el('input',days);picker.type='date';picker.setAttribute('aria-label','Watch date')
- const add=el('button',days,'+ Add watch');add.type='button'
- const chips=el('div',days);chips.className='days'
- function update(){
- dates.value=values.join(', ');chips.replaceChildren()
- values.forEach((date,i)=>{
- const valid=/^\d{4}-\d\d-\d\d$/.test(date)&&Number.isFinite(Date.parse(date))
- const chip=el('button',chips,(valid?new Date(date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}):date)+' ×')
- chip.type='button';chip.setAttribute('aria-label','Remove watch '+date)
- chip.onclick=()=>{values.splice(i,1);update()}
+let crew=[],month,selection,mode,serial
+const colours=['#edc58a','#9ed9ce','#b4cafa','#e3b4d1','#bfdb9f','#a2daed','#d2bef6']
+const tint=(node,m)=>node.style.setProperty('--tint',colours[m.key%colours.length])
+const first=m=>m.name.split(/\s+/)[0]
+function draw(){
+ const year=month.getUTCFullYear(), index=month.getUTCMonth()
+ const grid=$('calendar')
+ grid.replaceChildren()
+ $('month').textContent=month.toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})
+ $('roster').textContent='Crew · '+crew.length
+ for(const label of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'])el('strong',grid,label)
+ const offset=(month.getUTCDay()+6)%7
+ const length=new Date(Date.UTC(year,index+1,0)).getUTCDate()
+ for(let slot=0;slot<Math.ceil((offset+length)/7)*7;slot++){
+ const cell=el('div',grid),d=slot-offset+1
+ if(d<1||d>length)continue
+ const date=new Date(Date.UTC(year,index,d)).toISOString().slice(0,10)
+ if(slot%7>=5)cell.className='weekend'
+ const day=el('button',cell,d)
+ day.className='day';day.setAttribute('aria-label','Add watch '+date)
+ day.onclick=()=>choose(date)
+ for(const m of crew)m.dates.forEach((value,i)=>{
+ if(value!==date)return
+ const name=crew.some(other=>other!==m&&first(other)===first(m))?m.name:first(m)
+ const w=el('button',cell,name)
+ w.className='watch';tint(w,m);w.title=m.name
+ w.setAttribute('aria-label',m.name+' on '+date)
+ w.onclick=()=>choose(date,m,i)
  })
- if(!values.length)el('small',chips,'No watches')
  }
- box.commit=()=>{if(picker.value){values.push(picker.value);picker.value='';update()}}
- add.onclick=()=>{if(picker.value)box.commit();else{picker.focus();message('Select a watch date first.')}}
- update()
+}
+function shift(by){month.setUTCMonth(month.getUTCMonth()+by);draw()}
+$('prev').onclick=()=>shift(-1)
+$('next').onclick=()=>shift(1)
+$('roster').onclick=()=>choose()
+function choose(date,member,i){
+ mode=date?'assign':'crew';selection={date,member,i}
+ $('when').textContent=date?new Date(date).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',timeZone:'UTC'}):'Crew'
+ $('question').textContent=member?'Replace '+member.name+' for this watch':date?'Who’s on watch?':'Edit names or add crew with no watches.'
+ $('unassign').hidden=!member
+ $('newperson').reset()
+ $('newperson').querySelector('button').textContent=date?'Add & assign':'Add'
+ $('warning').textContent=''
+ people()
+ $('chooser').showModal()
+ if(!crew.length)$('newperson').querySelector('input').focus()
+}
+function assign(person){
+ const {member,i,date}=selection
+ if(member!==person){
+ if(member)member.dates.splice(i,1)
+ if(person)person.dates.push(date)
+ }
+ $('chooser').close();draw()
+}
+function people(){
+ const list=$('people');list.replaceChildren()
+ for(const m of crew){
+ if(mode==='assign'){
+ const pick=el('button',list,m.name+(selection.member===m?'  ✓':''))
+ tint(pick,m);pick.setAttribute('aria-pressed',String(selection.member===m))
+ pick.onclick=()=>assign(m)
+ }else{
+ const row=el('div',list);row.className='person'
+ const input=el('input',row);input.value=m.name;input.maxLength=80;input.setAttribute('aria-label','Crew name')
+ input.onchange=()=>{
+ const name=input.value.trim()
+ if(!name||crew.some(x=>x!==m&&x.name.toLowerCase()===name.toLowerCase())){
+ input.value=m.name;$('warning').textContent='Use a unique name.';return
+ }
+ m.name=name;draw();$('warning').textContent=''
+ }
+ if(!m.dates.length){
+ const remove=el('button',row,'Remove')
+ remove.onclick=()=>{crew.splice(crew.indexOf(m),1);people();draw()}
+ }else el('span',row,m.dates.length+' assigned')
+ }
+ }
+}
+$('done').onclick=()=>$('chooser').close()
+$('unassign').onclick=()=>assign(null)
+$('newperson').onsubmit=e=>{
+ e.preventDefault()
+ const input=e.currentTarget.querySelector('input'),name=input.value.trim()
+ if(!name||crew.some(x=>x.name.toLowerCase()===name.toLowerCase())){$('warning').textContent='Use a unique name.';return}
+ const m={name,dates:[],key:serial++};crew.push(m)
+ if(mode==='assign')return assign(m)
+ input.value='';$('warning').textContent='';people();draw();input.focus()
 }
 function review(b){
- id=b.id;$('rows').replaceChildren();$('vessel').value=b.vessel||'';$('notes').textContent=b.notes||''
- b.crew.forEach(row);show('review');track('FairnessReviewed')
+ id=b.id;$('vessel').value=b.vessel||''
+ crew=b.crew.map((m,key)=>({key,name:String(m.name||'').trim()||'Crew '+(key+1),dates:Array.isArray(m.dates)?m.dates.map(String):[]}))
+ serial=crew.length
+ const dates=crew.flatMap(m=>m.dates).sort()
+ if(dates.some(d=>!/^\d{4}-\d\d-\d\d$/.test(d)||!Number.isFinite(Date.parse(d))||!new Date(d).toISOString().startsWith(d)))return message('Some dates could not be read. Try a clearer schedule or enter manually.')
+ const now=new Date()
+ month=dates.length?new Date(dates[0].slice(0,7)+'-01T00:00:00Z'):new Date(Date.UTC(now.getFullYear(),now.getMonth(),1))
+ draw();show('review');track('FairnessReviewed')
 }
-$('add').onclick=()=>{row();$('rows').lastChild.querySelector('input').focus()}
-$('manual').onclick=()=>review({crew:[{},{}]})
+$('manual').onclick=()=>review({crew:[]})
 $('photo').onclick=()=>$('cam').click()
 $('upload').onclick=()=>$('pick').click()
 function list(){
@@ -76,10 +145,8 @@ $('scan').onclick=()=>{
 }
 $('edit').onsubmit=e=>{
  e.preventDefault()
- for(const box of $('rows').children)box.commit()
- const crew=[...$('rows').children].map(box=>({name:box.querySelector('input').value.trim(),dates:box.querySelector('textarea').value.split(/[,\s]+/).filter(Boolean)}))
  if(crew.length<2)return message('Include at least two eligible crew.')
- request('score',{crew,id,vessel:$('vessel').value},e.submitter||$('edit').querySelector('.gold'),b=>{id=b.id;render(b.report);track("FairnessScored")})
+ request('score',{crew:crew.map(({name,dates})=>({name,dates})),id,vessel:$('vessel').value},e.submitter||$('edit').querySelector('.gold'),b=>{id=b.id;render(b.report);track("FairnessScored")})
 }
 const modes=['The Roast','Crew Awards','Investigation','The Mix']
 function render(r){
