@@ -70,27 +70,30 @@ function render(r){
  const leaders=(key,v=Math.max(...a.map(m=>m[key])))=>a.filter(m=>m[key]===v).map(m=>m.crewName).join(', ')
  const heavy=leaders('weightedLoad'),light=leaders('weightedLoad',low.weightedLoad)
  const weekend=Math.max(...a.map(m=>m.weekendCount)),pairs=Math.max(...a.map(m=>m.consecutiveDutyRisk))
- const fact=heavy+' — '+top.weightedLoad+' weighted points each, '+top.fairnessDebt+' above the crew average.'
- const rest=pairs?leaders('consecutiveDutyRisk')+' — '+pairs+' consecutive-day pair(s) each. Try spacing those duties out.':'No back-to-back days. A win for the crew.'
- const sat=weekend?leaders('weekendCount')+' — '+weekend+' weekend duties each, the highest count onboard.':'No ordinary weekend duties in this sample.'
+ const fact=heavy+' — '+top.weightedLoad+ ' weighted points, '+top.fairnessDebt+' above the crew average.'
+ const rest=pairs?leaders('consecutiveDutyRisk')+' — '+pairs+(pairs===1?' pair of consecutive watch days.':' pairs of consecutive watch days.')+' Try spacing those duties out.':'No back-to-back days. A win for the crew.'
+ const sat=weekend?leaders('weekendCount')+' — '+weekend+(weekend===1?' weekend duty':' weekend duties')+', the highest count onboard.':'No ordinary weekend duties in this sample.'
  const equal=top.weightedLoad===low.weightedLoad
- const advice=equal?'Everyone has the same weighted load.': 'Check whether '+light+' ('+low.weightedLoad+' points each) can cover a duty for '+heavy+' without creating consecutive watches.'
+ const advice=equal?'Everyone has the same weighted load.': 'Check whether '+light+' ('+low.weightedLoad+' points) could take a future watch for '+heavy+' without creating consecutive watches.'
  function view(i){
  ;[...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
  const story=$('story');story.replaceChildren();el('h2',story,modes[i])
  function card(title,body){const c=el('article',story);el('h3',c,title);el('p',c,body)}
  if(i===0){
  card(equal?'The roast has been cancelled.':'Did someone move into the bridge?',equal?advice:fact+' At this rate the bridge needs a forwarding address.')
- card('Saturday called. It misses you.',sat)
+ card(weekend?'Saturday called. It misses you.':'The weekend is safe.',sat)
+ if(!equal)card('Meanwhile, '+light+'…','The lightest load at '+low.weightedLoad+' points. If there’s a secret to this, the crew mess would like a tutorial.')
  card('A quiet word with the calendar',rest)
  }else if(i===1){
  card(equal?'🏆 Shared honours':'🏋 The Heavy Lifter',equal?advice:fact)
  if(weekend)card('📅 Weekend Warrior',sat)
- if(!equal)card('🍹 Best Shore Leave Potential',light+' — lowest weighted load at '+low.weightedLoad+' each.')
- card('⏱ Rotation award',rest)
+ if(!equal)card('🍹 Best Shore Leave Potential',light+' — lowest weighted load at '+low.weightedLoad+'.')
+ card(pairs?'⏱ Due a breather':'⏱ Best spacing',rest)
  }else if(i===2){
  card('01 / Workload',fact+' The gap from highest to lowest is '+(top.weightedLoad-low.weightedLoad).toFixed(2)+' points.')
  card('02 / Weekends',sat)
+ const special=a.filter(m=>m.fridayCount||m.christmasCount)
+ if(special.length)card('The dates that cost extra',special.map(m=>m.crewName+' — Fridays '+m.fridayCount+', festive duties '+m.christmasCount).join(' · '))
  card('03 / Recovery',rest)
  card('04 / Next rotation',advice)
  }else{
