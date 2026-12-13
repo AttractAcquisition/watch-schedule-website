@@ -1,0 +1,5 @@
+<!doctype html><meta name="referrer" content="no-referrer"><script type="module">
+import {measure} from '/meta-measurement.js'
+const event=location.hash.slice(1)
+if(['PageView','FairnessReviewed','FairnessScored','FairnessEmailRequested'].includes(event))measure(event)
+</script>

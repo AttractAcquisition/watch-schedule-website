@@ -26,7 +26,7 @@ function row(m={}){
 }
 function review(b){
  id=b.id;$('rows').replaceChildren();$('vessel').value=b.vessel||'';$('notes').textContent=b.notes||''
- b.crew.forEach(row);show('review')
+ b.crew.forEach(row);show('review');track('FairnessReviewed')
 }
 $('add').onclick=()=>row()
 $('manual').onclick=()=>review({crew:[{},{}]})
@@ -39,7 +39,7 @@ function list(){
 }
 for(const x of ['cam','pick'])$(x).onchange=e=>{
  const next=files.concat([...e.target.files]);e.target.value=''
- if(next.length>5||next.some(f=>f.type==='application/pdf'&&next.length>1)||next.reduce((n,f)=>n+f.size,0)>12582912)return message('Choose up to five images or one PDF, under 12 MB total.')
+ if(next.some(f=>f.size>5*1024*1024)||next.length>5||next.some(f=>f.type==='application/pdf'&&next.length>1)||next.reduce((n,f)=>n+f.size,0)>12582912)return message('Choose up to five images or one PDF, 5 MB each, under 12 MB total.')
  files=next;list()
 }
 $('scan').onclick=()=>{
@@ -50,7 +50,7 @@ $('edit').onsubmit=e=>{
  e.preventDefault()
  const crew=[...$('rows').children].map(box=>({name:box.querySelector('input').value.trim(),dates:box.querySelector('textarea').value.split(/[,\s]+/).filter(Boolean)}))
  if(crew.length<2)return message('Include at least two eligible crew.')
- request('score',{crew,id,vessel:$('vessel').value},e.submitter,b=>{id=b.id;render(b.report)})
+ request('score',{crew,id,vessel:$('vessel').value},e.submitter,b=>{id=b.id;render(b.report);track("FairnessScored")})
 }
 const modes=['The Roast','Crew Awards','Investigation','The Mix']
 function render(r){
@@ -110,7 +110,7 @@ $('cancel').onclick=()=>$('modal').close()
 $('mail').onsubmit=e=>{
  e.preventDefault();$('status').textContent=''
  request('send',{id,email:$('address').value.trim()},$('send'),()=>{
- $('modal').close();$('tell').disabled=true;$('tell').textContent='Request accepted ✓'
+ $('modal').close();track('FairnessEmailRequested');$('tell').disabled=true;$('tell').textContent='Request accepted ✓'
  })
 }
 $('share').onclick=async()=>{
@@ -122,3 +122,10 @@ if(location.hash.startsWith('#stop=')){
  const btn=el('button',$('home'),'Stop future fairness emails')
  btn.onclick=async()=>{const r=await fetch(api+'?stop='+encodeURIComponent(location.hash.slice(6)),{method:'POST'});btn.textContent=await r.text()}
 }
+function track(event){
+ if(!document.cookie.split('; ').includes('ws_marketing=allow')||location.hash)return
+ const f=el('iframe',document.body)
+ f.hidden=true;f.referrerPolicy='no-referrer';f.src='/fairness-checker/event.html#'+event
+ setTimeout(()=>f.remove(),20000)
+}
+track('PageView')

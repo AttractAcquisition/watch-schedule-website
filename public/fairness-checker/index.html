@@ -38,12 +38,12 @@ dialog{margin:auto;width:min(94%,460px);color:white}dialog::backdrop{background:
 <h1>Are you doing more than <em>your fair share?</em></h1>
 <p>Check your watch schedule. See who’s carrying the weekends, who’s due a break and how the whole crew scores.</p>
 <article><h2>Start with your watch schedule</h2>
-<p>Up to five photos or screenshots, or one PDF. 12 MB total.</p>
+<p>Up to five photos or screenshots, or one PDF. 5 MB each, 12 MB total.</p>
 <input hidden id=cam type=file accept="image/jpeg,image/png,image/webp" capture=environment>
 <input hidden id=pick type=file multiple accept="image/jpeg,image/png,image/webp,application/pdf">
 <div class=flex><button id=photo>Take a photo</button><button id=upload>Choose files</button></div>
 <div id=files></div>
-<p>Only submit schedules you have permission to share. OpenAI reads uploads. WatchSchedule keeps originals, vessel details, crew names and watches privately in Supabase. Use initials if preferred.</p>
+<p>Only submit schedules you have permission to share. Anthropic’s Claude reads uploads. WatchSchedule keeps originals, vessel details, crew names and watches privately in Supabase. Use initials if preferred.</p>
 <button class=gold id=scan hidden>Read my schedule →</button>
 <button id=manual>Enter manually</button></article>
 <button id=demo>Try a sample report ↗</button></main>
@@ -62,4 +62,4 @@ dialog{margin:auto;width:min(94%,460px);color:white}dialog::backdrop{background:
 <p><a href="/fairness-checker/">Start again</a></p>
 <dialog id=modal><form id=mail><h2>Should we tell the Chief?</h2><p id=preview></p><p>We send a summary via Resend without names, vessel, dates or photos. Someone familiar with the schedule may still recognise it. We retain the recipient address with the report.</p><label>Chief Officer or schedule maker<input type=email required id=address placeholder="chief@example.com"></label>
 <button class=gold id=send>Send anonymously</button> <button type=button id=cancel>Close</button><p role=status id=status></p></form></dialog>
-<script type=module src="./checker.js"></script></html>
+<script type=module src="./checker.js?v=2"></script></html>
