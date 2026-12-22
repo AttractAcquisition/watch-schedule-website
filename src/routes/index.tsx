@@ -196,14 +196,14 @@ function Hero() {
               onPlaying={() => { void trackLanding("WalkthroughPlayed"); }}
               controls
               playsInline
-              preload="metadata"
+              preload="none"
               width={1920}
               height={1080}
               aria-label="Watch Schedule onboarding walkthrough"
               className="block aspect-video w-full rounded-lg border border-line bg-black object-contain shadow-xl"
-              src={`${SUPABASE_URL}/storage/v1/object/public/app-media/tutorial/watchschedule-onboarding-1080p.mp4#t=0.001`}
+              src="https://app.watchschedule.com/tutorial/watchschedule-onboarding.mp4"
             >
-              <a href={`${SUPABASE_URL}/storage/v1/object/public/app-media/tutorial/watchschedule-onboarding-1080p.mp4`}>Watch the onboarding walkthrough</a>
+              <a href="https://app.watchschedule.com/tutorial/watchschedule-onboarding.mp4">Watch the onboarding walkthrough</a>
             </video>
             <div className="mt-4 flex items-start gap-3 px-1">
               <svg aria-hidden="true" viewBox="0 0 24 32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-1 h-7 w-5 shrink-0 text-bronze motion-safe:animate-bounce motion-safe:[animation-iteration-count:2]">
