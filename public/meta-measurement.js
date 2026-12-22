@@ -34,7 +34,7 @@ function loadPixel() {
 }
 export async function measure(event, eventId) {
   if (!['watchschedule.com', 'www.watchschedule.com'].includes(location.hostname) || !consent()) return false;
-  if (!['FairnessReviewed','FairnessScored','FairnessEmailRequested','PageView', 'WalkthroughPlayed', 'SignupFormViewed', 'SignupSubmitted', 'CompleteRegistration', 'FirstWatchScheduleCreated'].includes(event)) return false;
+  if (!["PageView","FairnessStarted","FairnessManual","FairnessFileSelected","FairnessFileRejected","FairnessScanStarted","FairnessScanFailed","FairnessReviewed","FairnessScoreStarted","FairnessScoreFailed","FairnessScored","FairnessEmailOpened","FairnessEmailEntered","FairnessEmailSubmitted","FairnessEmailFailed","FairnessEmailRequested","FairnessShare","FairnessLearnMore","FairnessPhoto","FairnessUpload","FairnessEmailClosed", 'WalkthroughPlayed', 'SignupFormViewed', 'SignupSubmitted', 'CompleteRegistration', 'FirstWatchScheduleCreated'].includes(event)) return false;
   await loadPixel();
   if (!consent()) return false;
   window.fbq(['PageView', 'CompleteRegistration'].includes(event) ? 'trackSingle' : 'trackSingleCustom',
