@@ -18,7 +18,7 @@ async function request(action,data,btn,done){
  const obj=await res.json()
  if(!res.ok)throw Error(obj.error||'Please try again.')
  done(obj)
- }catch(e){if(action==='send')$('status').textContent=e.message;else message(e.message)}
+ }catch(e){track(({send:'FairnessEmailFailed',scan:'FairnessScanFailed',score:'FairnessScoreFailed'})[action]);if(action==='send')$('status').textContent=e.message;else message(e.message)}
  finally{locks.forEach(x=>x.disabled=false);$("panel").classList.remove("busy");btn.disabled=false;btn.textContent=old}
 }
 let crew=[],month,selection,mode,serial
@@ -123,9 +123,9 @@ function review(b){
  month=!months.length||months.includes(current)?thisMonth:new Date(months[0]+'-01T00:00:00Z')
  draw();show('review');track('FairnessReviewed')
 }
-$('manual').onclick=()=>review({crew:[]})
-$('photo').onclick=()=>$('cam').click()
-$('upload').onclick=()=>$('pick').click()
+$('manual').onclick=()=>{track('FairnessStarted');track('FairnessManual');review({crew:[]})}
+$('photo').onclick=()=>{track('FairnessStarted');track('FairnessPhoto');$('cam').click()}
+$('upload').onclick=()=>{track('FairnessStarted');track('FairnessUpload');$('pick').click()}
 function list(){
  $('files').replaceChildren()
  files.forEach((f,i)=>el('button',$('files'),f.name+' ×').onclick=()=>{files.splice(i,1);list()})
@@ -137,18 +137,21 @@ panel.ondragover=e=>{e.preventDefault();panel.classList.add('over')}
 panel.ondragleave=()=>panel.classList.remove('over')
 panel.ondrop=e=>{e.preventDefault();panel.classList.remove('over');if(!$('upload').disabled)selectFiles([...e.dataTransfer.files])}
 function selectFiles(picked){
- if(picked.some(f=>!['image/png','image/jpeg','image/webp','application/pdf'].includes(f.type)))return message('Please use a JPG, PNG, WebP or PDF. For HEIC, try a screenshot.')
+ if(!picked.length)return
+ track('FairnessStarted')
+ const rejectFile=s=>{track('FairnessFileRejected');message(s)}
+ if(picked.some(f=>!['image/png','image/jpeg','image/webp','application/pdf'].includes(f.type)))return rejectFile('Please use a JPG, PNG, WebP or PDF. For HEIC, try a screenshot.')
  const next=files.concat(picked)
- if(next.some(f=>f.size>5*1024*1024)||next.length>5||next.some(f=>f.type==='application/pdf'&&next.length>1)||next.reduce((n,f)=>n+f.size,0)>12582912)return message('Choose up to five images or one PDF, 5 MB each, under 12 MB total.')
- files=next;list();if(files.length)$('scan').scrollIntoView({block:'nearest'})
+ if(next.some(f=>f.size>5*1024*1024)||next.length>5||next.some(f=>f.type==='application/pdf'&&next.length>1)||next.reduce((n,f)=>n+f.size,0)>12582912)return rejectFile('Choose up to five images or one PDF, 5 MB each, under 12 MB total.')
+ track('FairnessFileSelected');files=next;list();if(files.length)$('scan').scrollIntoView({block:'nearest'})
 }
 $('scan').onclick=()=>{
  const form=new FormData();files.forEach(f=>form.append('file',f))
- request('scan',form,$('scan'),review)
+ track('FairnessScanStarted');request('scan',form,$('scan'),review)
 }
 $('edit').onsubmit=e=>{
  e.preventDefault()
- if(crew.length<2)return message('Include at least two eligible crew.')
+ track('FairnessScoreStarted');if(crew.length<2){track('FairnessScoreFailed');return message('Include at least two eligible crew.')}
  request('score',{crew:crew.map(({name,dates})=>({name,dates})),id,vessel:$('vessel').value},e.submitter||$('edit').querySelector('.gold'),b=>{id=b.id;render(b.report);track("FairnessScored")})
 }
 const modes=['The Roast','Crew Awards','Investigation','The Mix']
@@ -273,27 +276,68 @@ function render(r){
  $('tell').textContent='Send anonymously to the C/O →'
  show('result')
 }
-$('tell').onclick=()=>{$('modal').showModal();$('address').focus()}
-$('cancel').onclick=()=>$('modal').close()
+$('tell').onclick=()=>{track('FairnessEmailOpened');$('modal').showModal();$('address').focus()}
+$('cancel').onclick=()=>{track('FairnessEmailClosed');$('modal').close()}
 $('mail').onsubmit=e=>{
  e.preventDefault();$('status').textContent=''
- request('send',{id,email:$('address').value.trim()},$('send'),()=>{
+ track('FairnessEmailEntered');track('FairnessEmailSubmitted')
+ let attribution;try{attribution=funnel()}catch{}
+ request('send',{id,funnel:attribution,email:$('address').value.trim()},$('send'),()=>{
  $('modal').close();track('FairnessEmailRequested');$('tell').disabled=true;$('tell').textContent='Request accepted ✓'
  })
 }
 $('share').onclick=async()=>{
  const text=shareText
- try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);message('Report copied')}}catch(e){if(e.name!=='AbortError')message('Try Print / Save PDF instead.')}
+ try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);message('Report copied')}track('FairnessShare')}catch(e){if(e.name!=='AbortError')message('Try Print / Save PDF instead.')}
 }
 if(location.hash.startsWith('#stop=')){
  $('home').replaceChildren()
  const btn=el('button',$('home'),'Stop future fairness emails')
  btn.onclick=async()=>{const r=await fetch(api+'?stop='+encodeURIComponent(location.hash.slice(6)),{method:'POST'});btn.textContent=await r.text()}
 }
-function track(event){
- if(!document.cookie.split('; ').includes('ws_marketing=allow')||location.hash)return
- const f=el('iframe',document.body)
- f.hidden=true;f.referrerPolicy='no-referrer';f.src='/fairness-checker/event.html#'+event
- setTimeout(()=>f.remove(),20000)
+// One random visit per page load. Only allowlisted labels enter the funnel.
+const counted=new Set()
+let visit
+const consentChoice=()=>document.cookie.split('; ').find(c=>c.startsWith('ws_marketing='))?.split('=')[1]
+function funnel(){
+ if(location.hash||!['watchschedule.com','www.watchschedule.com'].includes(location.hostname)||consentChoice()!=='allow')return
+ const q=new URLSearchParams(location.search)
+ const paid=q.get('utm_campaign')==='crew_fairness'&&q.get('utm_medium')==='paid_social'
+ const creative=paid?(q.get('utm_content')||'').match(/^WS-(?:0[1-9]|1[0-3])(?=-|$)/)?.[0]||'other':'unattributed'
+ const src=(q.get('utm_source')||'').toLowerCase()
+ visit ||= crypto.randomUUID()
+ return {allowed:true,visit,creative,source:paid&&/^(fb|ig|msg|an|threads|facebook|instagram)$/.test(src)?src:'unknown'}
 }
-track('PageView')
+function track(event){
+ try{
+ const context=funnel()
+ if(!context||counted.has(event))return
+ counted.add(event)
+ fetch(api+'?action=funnel',{method:'POST',body:JSON.stringify({...context,step:event}),keepalive:true,referrerPolicy:'no-referrer'}).catch(()=>{})
+ const f=el('iframe',document.body)
+ f.hidden=true;f.referrerPolicy='no-referrer';f.src='/fairness-checker/event.html?v=10#'+event
+ setTimeout(()=>f.remove(),20000)
+ }catch{/* Measurement must never prevent the checker working. */}
+}
+if(!location.hash){
+ const box=$('consentBox')
+ const chooseCookies=allow=>{
+ const suffix='; Path=/; Secure; SameSite=Lax'
+ document.cookie='ws_marketing='+(allow?'allow':'deny')+'; Max-Age=15552000'+suffix+'; Domain=watchschedule.com'
+ box.hidden=true
+ if(allow)track('PageView')
+ else{
+ document.querySelectorAll('iframe[src^="/fairness-checker/event.html"]').forEach(x=>x.remove())
+ for(const key of ['_fbp','_fbc','ws_paid_visit'])for(const d of ['','; Domain=watchschedule.com'])document.cookie=key+'=; Max-Age=0'+suffix+d
+ counted.clear();visit=undefined
+ }
+ }
+ $('cookieSettings').onclick=()=>{box.hidden=false}
+ $('consentNo').onclick=()=>chooseCookies(false)
+ $('consentYes').onclick=()=>chooseCookies(true)
+ box.hidden=!!consentChoice()
+ document.querySelector('header a:last-child').addEventListener('click',()=>track('FairnessLearnMore'))
+ $('address').addEventListener('input',()=>{if($('address').validity.valid)track('FairnessEmailEntered')})
+ $('modal').addEventListener('cancel',()=>track('FairnessEmailClosed'))
+ track('PageView')
+}
