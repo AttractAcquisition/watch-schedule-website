@@ -1,5 +1,5 @@
 <!doctype html><meta name="referrer" content="no-referrer"><script type="module">
-import {measure} from '/meta-measurement.js'
+import {measure} from '/meta-measurement.js?v=10'
 const event=location.hash.slice(1)
-if(['PageView','FairnessReviewed','FairnessScored','FairnessEmailRequested'].includes(event))measure(event)
+if(["PageView","FairnessStarted","FairnessManual","FairnessFileSelected","FairnessFileRejected","FairnessScanStarted","FairnessScanFailed","FairnessReviewed","FairnessScoreStarted","FairnessScoreFailed","FairnessScored","FairnessEmailOpened","FairnessEmailEntered","FairnessEmailSubmitted","FairnessEmailFailed","FairnessEmailRequested","FairnessShare","FairnessLearnMore","FairnessPhoto","FairnessUpload","FairnessEmailClosed"].includes(event))measure(event)
 </script>

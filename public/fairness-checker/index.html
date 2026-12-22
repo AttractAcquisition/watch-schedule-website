@@ -305,4 +305,13 @@ body:has(#result:not([hidden])) .steps{display:none}
 <section class=restart hidden id=restart><button id=back>← Back</button></section>
 <dialog id=modal><form id=mail><h2>Should we tell the Chief?</h2><p id=preview></p><p>We’ll do the talking. You practise your surprised face. 😉</p><p>The Chief gets a summary without names, vessel details, dates or photos. They may still recognise the schedule.</p><p>We keep the recipient’s email address with the report.</p><label>Chief Officer or schedule maker<input autocomplete=email inputmode=email type=email required id=address placeholder="chief@example.com"></label>
 <button class=gold id=send>Send anonymously</button> <button type=button id=cancel>Close</button><p role=status id=status></p></form></dialog>
-<script type=module src="./checker.js?v=9"></script></html>
+<style>
+#consentBox{position:fixed;z-index:999;bottom:12px;left:50%;transform:translateX(-50%);width:min(540px,94vw);padding:16px;background:#0c2035;color:white;border:1px solid #a0acba;border-radius:14px;box-shadow:0 5px 28px #0014;max-height:65vh;overflow:auto;text-align:left;font:15px/1.45 system-ui}
+#consentBox a{color:white;text-decoration:underline}
+#consentBox button,#cookieSettings{border:1px solid currentColor;border-radius:7px;color:inherit;padding:8px 14px;background:transparent;min-height:40px;font:inherit;width:auto;margin:10px 5px 0 0;cursor:pointer}
+#cookieSettings{display:block;margin:16px auto 105px;font:13px system-ui}
+</style>
+<button id=cookieSettings type=button>Cookie settings</button>
+<aside id=consentBox aria-label="Advertising cookie preferences" hidden>Allow advertising cookies to measure which ads lead to visits, schedule checks and report requests? We share event names with Meta. We don’t send Meta your schedule, scores, names or email addresses. You can change your choice in Cookie settings. <a href="/privacy">Privacy policy</a><br>
+<button id=consentNo type=button>Decline</button><button id=consentYes type=button>Allow</button></aside>
+<script type=module src="./checker.js?v=10"></script></html>
